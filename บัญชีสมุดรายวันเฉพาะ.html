@@ -1,0 +1,1435 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>บัญชีสมุดรายวันเฉพาะ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+html,body{margin:0}
+:root{
+  --navy:#0a2a66; --navy2:#123a85; --blue:#1d5fd1; --blue2:#3b82f6; --sky:#e6f0ff; --sky2:#f4f8ff;
+  --line:#d6e2f5; --text:#14213d; --muted:#5b6b8c; --white:#fff;
+  --ok:#0f8a4b; --okbg:#e4f6ec; --bad:#c62828; --badbg:#fdeaea; --warn:#a15c00; --warnbg:#fff4de;
+  --radius:12px; --sidebar:268px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Sarabun','Noto Sans Thai','Tahoma',system-ui,sans-serif;font-size:16px;line-height:1.5;
+  color:var(--text);background:var(--sky2)}
+h1,h2,h3{margin:0;line-height:1.3}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+
+/* ---------- เมนูด้านซ้าย ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(180deg,var(--navy) 0%,#0d3578 100%);
+  color:#fff;overflow-y:auto;z-index:40;display:flex;flex-direction:column;padding:18px 12px 24px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:12px}
+.brand-logo{width:38px;height:38px;border-radius:10px;background:var(--blue);display:grid;place-items:center;flex:none}
+.brand-logo svg{width:22px;height:22px}
+.brand-title{font-weight:700;font-size:16px;line-height:1.25}
+.brand-sub{font-size:12px;color:#b7ccf2;margin-top:2px;word-break:break-word}
+.nav-group{font-size:12px;letter-spacing:.04em;color:#9db8ea;padding:14px 10px 6px;font-weight:600}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:#e6efff;text-decoration:none;font-size:15px}
+.nav a:hover{background:rgba(255,255,255,.1)}
+.nav a.active{background:#fff;color:var(--navy);font-weight:600}
+.nav a .num{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.16);font-size:12px;display:grid;place-items:center;flex:none}
+.nav a.active .num{background:var(--sky);color:var(--navy)}
+.nav a .badge{margin-left:auto;font-size:12px;background:rgba(255,255,255,.18);padding:0 8px;border-radius:99px}
+.nav a.active .badge{background:var(--sky)}
+
+.topbar{display:none;position:fixed;top:0;left:0;right:0;height:54px;background:var(--navy);color:#fff;align-items:center;gap:10px;padding:0 12px;z-index:30}
+.topbar-title{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{background:transparent;border:0;color:inherit;font-size:24px;width:42px;height:42px;border-radius:8px;cursor:pointer}
+.icon-btn:hover{background:rgba(255,255,255,.12)}
+.scrim{display:none;position:fixed;inset:0;background:rgba(5,15,40,.5);z-index:35}
+
+/* ---------- เนื้อหา ---------- */
+.main{margin-left:var(--sidebar);padding:28px 32px 60px;min-height:100vh;max-width:1400px}
+.page-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.page-head h1{font-size:26px;color:var(--navy)}
+.page-head p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 1px 2px rgba(10,42,102,.04);margin-bottom:18px}
+.card h2{font-size:18px;color:var(--navy);margin-bottom:12px}
+.grid{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;border-left:5px solid var(--blue)}
+.stat .label{color:var(--muted);font-size:14px}
+.stat .value{font-size:24px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;margin-top:2px}
+.stat.green{border-left-color:#16a34a}.stat.red{border-left-color:#e11d48}.stat.navy{border-left-color:var(--navy)}.stat.sky{border-left-color:#0ea5e9}.stat.amber{border-left-color:#d98a00}
+.stat .value.neg{color:var(--bad)}
+.two{grid-template-columns:1.4fr 1fr}
+
+/* ---------- ปุ่ม/ฟอร์ม ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:9px;border:1px solid var(--blue);
+  background:var(--blue);color:#fff;font-weight:600;cursor:pointer;min-height:40px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#174fb0}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--blue)}
+.btn.ghost:hover{background:var(--sky)}
+.btn.danger{background:#fff;color:var(--bad);border-color:#e8a3a3}
+.btn.danger:hover{background:var(--badbg)}
+.btn.danger.solid{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn.sm{padding:3px 10px;min-height:32px;font-size:14px;font-weight:500}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);font-weight:500}
+input,select,textarea{border:1px solid #bcd0ee;background:#fff;border-radius:8px;padding:8px 10px;min-height:40px;width:100%;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue2);outline-offset:0;border-color:var(--blue2)}
+input[type=number]{-moz-appearance:textfield}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.filters .field{min-width:150px}
+.filters .grow{flex:1 1 220px}
+.hint{font-size:13px;color:var(--muted)}
+
+/* ---------- ตาราง ---------- */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+table.tbl{border-collapse:collapse;width:100%;min-width:640px;background:#fff}
+.tbl th{background:var(--navy2);color:#fff;font-weight:600;font-size:14px;text-align:left;padding:10px 12px;white-space:nowrap}
+.tbl td{padding:8px 12px;border-top:1px solid #e5edf9;vertical-align:top;font-size:15px}
+.tbl tbody tr:hover td{background:#f6faff}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl th.num{text-align:right}
+.tbl tr.first td{border-top:2px solid #b9cdee}
+.tbl tfoot td{background:var(--sky);font-weight:700;border-top:2px solid var(--blue)}
+.tbl .indent{padding-left:34px}
+.tbl .sub{display:block;color:var(--muted);font-size:13px}
+.tbl .desc-row td{color:var(--muted);font-size:14px;padding-top:0;padding-bottom:8px}
+.tbl tr.clickable{cursor:pointer}
+.tbl tr.sel td{background:#e1edff}
+.tbl .acts{white-space:nowrap}
+.tbl .acts .btn+.btn{margin-left:4px}
+.neg{color:var(--bad)}
+.tag{display:inline-block;padding:0 8px;border-radius:99px;background:var(--sky);color:var(--navy);font-size:13px;font-weight:500}
+.empty{padding:28px 12px;text-align:center;color:var(--muted)}
+.linkbtn{background:none;border:0;color:var(--blue);cursor:pointer;padding:0;text-decoration:underline;font-size:inherit}
+
+/* ---------- แถบแจ้งเตือน ---------- */
+.banner{border-radius:10px;padding:10px 14px;font-weight:500;margin:12px 0}
+.banner.ok{background:var(--okbg);color:var(--ok);border:1px solid #b5e3c9}
+.banner.bad{background:var(--badbg);color:var(--bad);border:1px solid #f0b4b4}
+.banner.warn{background:var(--warnbg);color:var(--warn);border:1px solid #f0d49a}
+
+/* ---------- ชุดแท็บ ---------- */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs a{padding:8px 16px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--navy);text-decoration:none;font-weight:500}
+.tabs a.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ---------- Modal ---------- */
+.modal-back{position:fixed;inset:0;background:rgba(5,15,40,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;z-index:60}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:980px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal.narrow{max-width:520px}
+.modal-h{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--sky);border-radius:14px 14px 0 0}
+.modal-h h3{font-size:18px;color:var(--navy)}
+.modal-b{padding:18px}
+.modal-f{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line)}
+.x-btn{border:0;background:transparent;font-size:26px;line-height:1;cursor:pointer;color:var(--muted);width:38px;height:38px;border-radius:8px}
+.x-btn:hover{background:#fff}
+.form-grid{display:grid;grid-template-columns:200px 200px 1fr;gap:12px;margin-bottom:14px}
+.form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lines-head,.line{display:grid;grid-template-columns:minmax(200px,1.5fr) minmax(130px,1fr) minmax(120px,1fr) 130px 130px 40px;gap:8px;align-items:center}
+.lines-head{font-size:13px;font-weight:600;color:var(--navy);padding:0 0 4px}
+.lines-head .r{text-align:right}
+.line{padding:6px 0;border-top:1px dashed var(--line)}
+.line input.amt{text-align:right;font-variant-numeric:tabular-nums}
+.line .del{border:0;background:transparent;color:var(--bad);font-size:20px;cursor:pointer;border-radius:8px;height:40px}
+.line .del:hover{background:var(--badbg)}
+.line .mlabel{display:none}
+.totals{display:grid;grid-template-columns:minmax(200px,1.5fr) minmax(130px,1fr) minmax(120px,1fr) 130px 130px 40px;gap:8px;padding-top:10px;border-top:2px solid var(--blue);font-weight:700;margin-top:4px}
+.totals .t{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- Toast ---------- */
+.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:90;max-width:min(380px,calc(100vw - 32px))}
+.toast{padding:12px 16px;border-radius:10px;background:var(--navy);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;animation:pop .2s ease}
+.toast.ok{background:var(--ok)}.toast.err{background:var(--bad)}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- แผนภูมิ ---------- */
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;font-size:14px;margin-top:6px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+.print-head{display:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+
+/* ---------- มือถือ ---------- */
+@media (max-width:980px){
+  .topbar{display:flex}
+  .sidebar{transform:translateX(-100%);transition:transform .2s ease;box-shadow:none}
+  body.menu-open .sidebar{transform:none;box-shadow:0 0 40px rgba(0,0,0,.4)}
+  body.menu-open .scrim{display:block}
+  .main{margin-left:0;padding:70px 14px 50px}
+  .two{grid-template-columns:1fr}
+  .page-head h1{font-size:22px}
+}
+@media (max-width:760px){
+  .form-grid,.form-grid2{grid-template-columns:1fr}
+  .lines-head,.totals .hide-m{display:none}
+  .line{grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:#fafcff}
+  .line .l-acc,.line .l-party,.line .l-desc{grid-column:1 / -1}
+  .line .mlabel{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+  .line .del{grid-column:1 / -1;height:36px;border:1px solid #f0b4b4}
+  .totals{grid-template-columns:1fr 1fr}
+  .totals .lbl{grid-column:1 / -1}
+  .modal-back{padding:0}
+  .modal{border-radius:0;min-height:100vh}
+  .modal-h{border-radius:0}
+  .stat .value{font-size:21px}
+}
+
+/* ---------- พิมพ์ ---------- */
+@media print{
+  body{background:#fff;font-size:12pt}
+  .no-print,.sidebar,.topbar,.scrim,.toasts{display:none!important}
+  .main{margin:0;padding:0;max-width:none}
+  .card{border:0;box-shadow:none;padding:0}
+  .print-head{display:block;text-align:center;margin-bottom:14px}
+  .print-head h2{font-size:16pt;color:#000}
+  .tbl-wrap{border:0;overflow:visible}
+  .tbl th{background:#fff!important;color:#000!important;border-bottom:2px solid #000;-webkit-print-color-adjust:exact}
+  .tbl td{border-top:1px solid #999}
+  .tbl tfoot td{background:#fff!important;border-top:2px solid #000;border-bottom:3px double #000}
+  .banner{border:1px solid #000;background:#fff!important;color:#000!important}
+}
+
+.nowrap{white-space:nowrap}
+.line .l-party.off input{background:#f1f5fb;opacity:.7}
+@media (max-width:760px){.line .l-party.off{display:none}}
+
+</style>
+<header class="topbar no-print"><button id="menuBtn" class="icon-btn" aria-label="เปิดเมนู">☰</button><span class="topbar-title" id="topTitle">ระบบบัญชีสมุดรายวันเฉพาะ</span></header>
+<div id="scrim" class="scrim no-print"></div>
+<aside id="sidebar" class="sidebar no-print"></aside>
+<main id="main" class="main"><p class="muted">กำลังโหลด...</p></main>
+<div id="modalRoot"></div>
+<div id="toasts" class="toasts no-print" aria-live="polite"></div>
+<script>
+window.__SEED={"format":"acc-journal-backup","version":1,"exported_at":"2026-12-01 00:00:00","settings":{"company_name":"ซันนี่"},"accounts":[{"code":"1000","name":"เงินสด","type":"asset","normal":"D","control":null,"is_cash":1},{"code":"1010","name":"เงินฝากธนาคาร","type":"asset","normal":"D","control":null,"is_cash":1},{"code":"1100","name":"ลูกหนี้การค้า","type":"asset","normal":"D","control":"AR","is_cash":0},{"code":"1200","name":"สินค้าคงเหลือ","type":"asset","normal":"D","control":null,"is_cash":0},{"code":"1210","name":"วัสดุสิ้นเปลือง/บรรจุภัณฑ์","type":"asset","normal":"D","control":null,"is_cash":0},{"code":"1300","name":"ค่าใช้จ่ายจ่ายล่วงหน้า","type":"asset","normal":"D","control":null,"is_cash":0},{"code":"1500","name":"อุปกรณ์และเครื่องมือ","type":"asset","normal":"D","control":null,"is_cash":0},{"code":"1510","name":"ค่าเสื่อมราคาสะสม-อุปกรณ์และเครื่องมือ","type":"asset","normal":"C","control":null,"is_cash":0},{"code":"2100","name":"เจ้าหนี้การค้า","type":"liability","normal":"C","control":"AP","is_cash":0},{"code":"2200","name":"เงินกู้ยืม","type":"liability","normal":"C","control":null,"is_cash":0},{"code":"2300","name":"ค่าใช้จ่ายค้างจ่าย","type":"liability","normal":"C","control":null,"is_cash":0},{"code":"3000","name":"ทุน-เจ้าของ","type":"equity","normal":"C","control":null,"is_cash":0},{"code":"3100","name":"ถอนใช้ส่วนตัว","type":"equity","normal":"D","control":null,"is_cash":0},{"code":"3200","name":"กำไรสะสม","type":"equity","normal":"C","control":null,"is_cash":0},{"code":"4100","name":"ขายสินค้า","type":"revenue","normal":"C","control":null,"is_cash":0},{"code":"4110","name":"สินค้ารับคืน","type":"revenue","normal":"D","control":null,"is_cash":0},{"code":"4120","name":"ส่วนลดจ่าย","type":"revenue","normal":"D","control":null,"is_cash":0},{"code":"4200","name":"รายได้อื่น","type":"revenue","normal":"C","control":null,"is_cash":0},{"code":"5100","name":"ซื้อสินค้า","type":"expense","normal":"D","control":null,"is_cash":0},{"code":"5110","name":"สินค้าส่งคืน","type":"expense","normal":"C","control":null,"is_cash":0},{"code":"5120","name":"ส่วนลดรับ","type":"expense","normal":"C","control":null,"is_cash":0},{"code":"5200","name":"เงินเดือนและค่าจ้าง","type":"expense","normal":"D","control":null,"is_cash":0},{"code":"5300","name":"ค่าเช่า","type":"expense","normal":"D","control":null,"is_cash":0},{"code":"5400","name":"ค่าน้ำ ค่าไฟ","type":"expense","normal":"D","control":null,"is_cash":0},{"code":"5500","name":"ค่าโฆษณา","type":"expense","normal":"D","control":null,"is_cash":0},{"code":"5600","name":"ค่าขนส่ง","type":"expense","normal":"D","control":null,"is_cash":0},{"code":"5700","name":"ค่าเสื่อมราคา","type":"expense","normal":"D","control":null,"is_cash":0},{"code":"5900","name":"ค่าใช้จ่ายเบ็ดเตล็ด","type":"expense","normal":"D","control":null,"is_cash":0}],"entries":[{"journal":"cash_receipt","doc_no":"CR-0001","date":"2026-11-01","description":"1) เจ้าของนำเงินสดมาลงทุน","lines":[{"account_code":"1000","party":null,"description":"","debit":"100000.00","credit":"0.00"},{"account_code":"3000","party":null,"description":"","debit":"0.00","credit":"100000.00"}]},{"journal":"purchase","doc_no":"PJ-0001","date":"2026-11-03","description":"2) ซื้อเสื้อผ้าเชื่อจากแฟชั่นสไตล์ 2/10, n/30","lines":[{"account_code":"5100","party":null,"description":"","debit":"40000.00","credit":"0.00"},{"account_code":"2100","party":"บริษัท แฟชั่นสไตล์ จำกัด","description":"","debit":"0.00","credit":"40000.00"}]},{"journal":"cash_payment","doc_no":"CP-0001","date":"2026-11-04","description":"3) ซื้อเสื้อผ้าเงินสดจากมินิมอล","lines":[{"account_code":"5100","party":null,"description":"","debit":"12000.00","credit":"0.00"},{"account_code":"1000","party":null,"description":"","debit":"0.00","credit":"12000.00"}]},{"journal":"general","doc_no":"GJ-0001","date":"2026-11-05","description":"4) ส่งคืนเสื้อผ้าที่ซื้อเมื่อ 3 พ.ย. ให้แฟชั่นสไตล์","lines":[{"account_code":"2100","party":"บริษัท แฟชั่นสไตล์ จำกัด","description":"","debit":"2000.00","credit":"0.00"},{"account_code":"5110","party":null,"description":"","debit":"0.00","credit":"2000.00"}]},{"journal":"sales","doc_no":"SJ-0001","date":"2026-11-06","description":"5) ขายเชื่อให้ร้านแฟชั่นช็อป 2/10, n/30","lines":[{"account_code":"1100","party":"ร้านแฟชั่นช็อป","description":"","debit":"30000.00","credit":"0.00"},{"account_code":"4100","party":null,"description":"","debit":"0.00","credit":"30000.00"}]},{"journal":"general","doc_no":"GJ-0002","date":"2026-11-08","description":"6) รับคืนเสื้อผ้าจากร้านแฟชั่นช็อป","lines":[{"account_code":"4110","party":null,"description":"","debit":"1000.00","credit":"0.00"},{"account_code":"1100","party":"ร้านแฟชั่นช็อป","description":"","debit":"0.00","credit":"1000.00"}]},{"journal":"purchase","doc_no":"PJ-0002","date":"2026-11-09","description":"7) ซื้อเสื้อผ้าเชื่อจากเดอะสไตล์ 3/15, n/30","lines":[{"account_code":"5100","party":null,"description":"","debit":"25000.00","credit":"0.00"},{"account_code":"2100","party":"บริษัท เดอะสไตล์ จำกัด","description":"","debit":"0.00","credit":"25000.00"}]},{"journal":"cash_payment","doc_no":"CP-0002","date":"2026-11-12","description":"8) จ่ายชำระหนี้ทั้งหมดให้แฟชั่นสไตล์ (38,000 หัก 2% = 760)","lines":[{"account_code":"2100","party":"บริษัท แฟชั่นสไตล์ จำกัด","description":"","debit":"38000.00","credit":"0.00"},{"account_code":"1000","party":null,"description":"","debit":"0.00","credit":"37240.00"},{"account_code":"5120","party":null,"description":"","debit":"0.00","credit":"760.00"}]},{"journal":"sales","doc_no":"SJ-0002","date":"2026-11-13","description":"9) ขายเชื่อให้ร้านบิวตี้แฟชั่น 2/10, n/30","lines":[{"account_code":"1100","party":"ร้านบิวตี้แฟชั่น","description":"","debit":"24000.00","credit":"0.00"},{"account_code":"4100","party":null,"description":"","debit":"0.00","credit":"24000.00"}]},{"journal":"cash_receipt","doc_no":"CR-0002","date":"2026-11-15","description":"10) รับชำระหนี้ทั้งหมดจากแฟชั่นช็อป (29,000 หัก 2% = 580)","lines":[{"account_code":"1000","party":null,"description":"","debit":"28420.00","credit":"0.00"},{"account_code":"4120","party":null,"description":"","debit":"580.00","credit":"0.00"},{"account_code":"1100","party":"ร้านแฟชั่นช็อป","description":"","debit":"0.00","credit":"29000.00"}]},{"journal":"cash_receipt","doc_no":"CR-0003","date":"2026-11-18","description":"11) ขายเงินสดให้ลูกค้าทั่วไป","lines":[{"account_code":"1000","party":null,"description":"","debit":"18500.00","credit":"0.00"},{"account_code":"4100","party":null,"description":"","debit":"0.00","credit":"18500.00"}]},{"journal":"cash_payment","doc_no":"CP-0003","date":"2026-11-20","description":"12) จ่ายค่าเช่าร้านเดือนพฤศจิกายน","lines":[{"account_code":"5300","party":null,"description":"","debit":"8000.00","credit":"0.00"},{"account_code":"1000","party":null,"description":"","debit":"0.00","credit":"8000.00"}]},{"journal":"general","doc_no":"GJ-0003","date":"2026-11-22","description":"13) ส่งคืนเสื้อผ้าที่ซื้อเมื่อ 9 พ.ย. ให้เดอะสไตล์","lines":[{"account_code":"2100","party":"บริษัท เดอะสไตล์ จำกัด","description":"","debit":"1000.00","credit":"0.00"},{"account_code":"5110","party":null,"description":"","debit":"0.00","credit":"1000.00"}]},{"journal":"cash_receipt","doc_no":"CR-0004","date":"2026-11-25","description":"14) รับชำระหนี้บางส่วนจากบิวตี้แฟชั่น (เกิน 10 วัน ไม่ได้ส่วนลด)","lines":[{"account_code":"1000","party":null,"description":"","debit":"15000.00","credit":"0.00"},{"account_code":"1100","party":"ร้านบิวตี้แฟชั่น","description":"","debit":"0.00","credit":"15000.00"}]},{"journal":"cash_payment","doc_no":"CP-0004","date":"2026-11-29","description":"15) จ่ายชำระหนี้ทั้งหมดให้เดอะสไตล์ (เกิน 15 วัน ไม่ได้ส่วนลด)","lines":[{"account_code":"2100","party":"บริษัท เดอะสไตล์ จำกัด","description":"","debit":"24000.00","credit":"0.00"},{"account_code":"1000","party":null,"description":"","debit":"0.00","credit":"24000.00"}]}]};
+</script>
+<script>
+/* Backend จำลองในเบราว์เซอร์: ใช้ตรรกะเดียวกับ server.py แต่เก็บข้อมูลใน localStorage */
+(function () {
+  'use strict';
+  const JOURNALS = {
+    purchase: { name: 'สมุดรายวันซื้อ', prefix: 'PJ' }, sales: { name: 'สมุดรายวันขาย', prefix: 'SJ' },
+    cash_receipt: { name: 'สมุดรายวันรับเงิน', prefix: 'CR' }, cash_payment: { name: 'สมุดรายวันจ่ายเงิน', prefix: 'CP' },
+    general: { name: 'สมุดรายวันทั่วไป', prefix: 'GJ' },
+  };
+  const ACCOUNT_TYPES = { asset: 'สินทรัพย์', liability: 'หนี้สิน', equity: 'ส่วนของเจ้าของ', revenue: 'รายได้', expense: 'ค่าใช้จ่าย' };
+  const KIND_NAME = { AR: 'ลูกหนี้', AP: 'เจ้าหนี้' };
+  const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+  const DEF = [
+    ['1000', 'เงินสด', 'asset', 'D', null, 1], ['1010', 'เงินฝากธนาคาร', 'asset', 'D', null, 1], ['1100', 'ลูกหนี้การค้า', 'asset', 'D', 'AR', 0],
+    ['1200', 'สินค้าคงเหลือ', 'asset', 'D', null, 0], ['1210', 'วัสดุสิ้นเปลือง/บรรจุภัณฑ์', 'asset', 'D', null, 0], ['1300', 'ค่าใช้จ่ายจ่ายล่วงหน้า', 'asset', 'D', null, 0],
+    ['1500', 'อุปกรณ์และเครื่องมือ', 'asset', 'D', null, 0], ['1510', 'ค่าเสื่อมราคาสะสม-อุปกรณ์และเครื่องมือ', 'asset', 'C', null, 0],
+    ['2100', 'เจ้าหนี้การค้า', 'liability', 'C', 'AP', 0], ['2200', 'เงินกู้ยืม', 'liability', 'C', null, 0], ['2300', 'ค่าใช้จ่ายค้างจ่าย', 'liability', 'C', null, 0],
+    ['3000', 'ทุน-เจ้าของ', 'equity', 'C', null, 0], ['3100', 'ถอนใช้ส่วนตัว', 'equity', 'D', null, 0], ['3200', 'กำไรสะสม', 'equity', 'C', null, 0],
+    ['4100', 'ขายสินค้า', 'revenue', 'C', null, 0], ['4110', 'สินค้ารับคืน', 'revenue', 'D', null, 0], ['4120', 'ส่วนลดจ่าย', 'revenue', 'D', null, 0], ['4200', 'รายได้อื่น', 'revenue', 'C', null, 0],
+    ['5100', 'ซื้อสินค้า', 'expense', 'D', null, 0], ['5110', 'สินค้าส่งคืน', 'expense', 'C', null, 0], ['5120', 'ส่วนลดรับ', 'expense', 'C', null, 0], ['5200', 'เงินเดือนและค่าจ้าง', 'expense', 'D', null, 0], ['5300', 'ค่าเช่า', 'expense', 'D', null, 0],
+    ['5400', 'ค่าน้ำ ค่าไฟ', 'expense', 'D', null, 0], ['5500', 'ค่าโฆษณา', 'expense', 'D', null, 0], ['5600', 'ค่าขนส่ง', 'expense', 'D', null, 0],
+    ['5700', 'ค่าเสื่อมราคา', 'expense', 'D', null, 0], ['5900', 'ค่าใช้จ่ายเบ็ดเตล็ด', 'expense', 'D', null, 0],
+  ];
+  const KEY = 'acc_journal_v1', BKEY = 'acc_journal_backups_v1';
+
+  class ApiError extends Error { constructor(status, message) { super(message); this.status = status; this.msg = message; } }
+
+  /* ---------- พื้นที่เก็บข้อมูล ---------- */
+  let storageOK = true;
+  const mem = {};
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { storageOK = false; return mem[k] || null; } };
+  const lsSet = (k, v) => { mem[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { storageOK = false; return false; } };
+  const fresh = () => ({ accounts: DEF.map(a => ({ code: a[0], name: a[1], type: a[2], normal: a[3], control: a[4], is_cash: a[5] })), entries: [],
+    settings: { company_name: 'ซันนี่' }, nextId: 1, parties: {}, pnext: 1 });
+  let DB, needSeed = false;
+  try { DB = JSON.parse(lsGet(KEY)); } catch (e) { DB = null; }
+  if (!DB || !Array.isArray(DB.entries) || !Array.isArray(DB.accounts)) { DB = fresh(); needSeed = true; }
+  if (DB.settings && DB.settings.company_name === 'ร้านขนมคุกกี้') DB.settings.company_name = 'ซันนี่';
+  const persist = () => { if (!lsSet(KEY, JSON.stringify(DB))) throw new ApiError(500, 'บันทึกลงเบราว์เซอร์ไม่ได้ (พื้นที่เก็บข้อมูลเต็มหรือถูกปิด) กรุณาสำรองข้อมูลไว้เป็นไฟล์'); };
+  window.__accStorageOK = () => storageOK;
+
+  /** ธุรกรรม: ทำงานบนสำเนา สำเร็จจึงบันทึกจริง ล้มเหลวจะไม่กระทบข้อมูลเดิม */
+  function tx(fn) {
+    const work = JSON.parse(JSON.stringify(DB));
+    const res = fn(work);
+    cleanupParties(work);
+    const old = DB; DB = work;
+    try { persist(); } catch (e) { DB = old; throw e; }
+    return res;
+  }
+
+  /* ---------- ตัวช่วย ---------- */
+  const nowIso = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
+  const fmtMoney = s => (s < 0 ? '-' : '') + (Math.abs(s) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const plain = s => `${Math.floor(s / 100)}.${String(s % 100).padStart(2, '0')}`;
+  const thaiLong = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${THAI_MONTHS[m - 1]} ${y + 543}`; };
+  function parseAmount(v) {
+    if (v === null || v === undefined || v === '') return 0;
+    const s = String(v).replace(/,/g, '').trim();
+    if (s === '') return 0;
+    if (s[0] === '-') throw new ApiError(400, 'จำนวนเงินต้องไม่ติดลบ');
+    if (!/^\d+(\.\d*)?$/.test(s)) throw new ApiError(400, `จำนวนเงิน "${v}" ไม่ถูกต้อง`);
+    const [i, f = ''] = s.split('.');
+    if (f.replace(/0+$/, '').length > 2) throw new ApiError(400, 'จำนวนเงินมีทศนิยมได้ไม่เกิน 2 ตำแหน่ง');
+    if (i.length > 12) throw new ApiError(400, 'จำนวนเงินมากเกินไป');
+    return parseInt(i, 10) * 100 + parseInt((f + '00').slice(0, 2), 10);
+  }
+  function checkDate(v, label = 'วันที่') {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+    if (!m) throw new ApiError(400, `${label}ไม่ถูกต้อง`);
+    const y = +m[1], mo = +m[2], d = +m[3], dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) throw new ApiError(400, `${label}ไม่ถูกต้อง`);
+    if (y < 1900 || y > 2200) throw new ApiError(400, `${label}ไม่ถูกต้อง (ใช้ปี ค.ศ. เช่น 2026 = พ.ศ. 2569)`);
+    return String(v);
+  }
+  const optDate = v => (v ? checkDate(v) : null);
+  const accDict = a => ({ code: a.code, name: a.name, type: a.type, type_name: ACCOUNT_TYPES[a.type], normal: a.normal, control: a.control || null, is_cash: !!a.is_cash });
+  const accMap = db => { const m = {}; db.accounts.forEach(a => { m[a.code] = a; }); return m; };
+  const sortedAcc = db => db.accounts.slice().sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
+  const cmpEntry = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id);
+  const sum = (arr, f) => arr.reduce((t, x) => t + f(x), 0);
+
+  /* ---------- ตรวจสอบรายการ ---------- */
+  function normalize(db, data, journal) {
+    if (!JOURNALS[journal]) throw new ApiError(400, 'ไม่พบสมุดรายวันที่ระบุ');
+    const doc_no = String(data.doc_no || '').trim();
+    if (!doc_no) throw new ApiError(400, 'กรุณากรอกเลขที่เอกสาร');
+    if (doc_no.length > 30) throw new ApiError(400, 'เลขที่เอกสารยาวเกินไป (ไม่เกิน 30 ตัวอักษร)');
+    const date = checkDate(data.date);
+    const description = String(data.description || '').trim().slice(0, 300);
+    if (!Array.isArray(data.lines)) throw new ApiError(400, 'ไม่พบรายการบัญชี');
+    const accs = accMap(db), lines = [];
+    data.lines.forEach((ln, idx) => {
+      const i = idx + 1;
+      if (!ln || typeof ln !== 'object') throw new ApiError(400, 'รูปแบบรายการบัญชีไม่ถูกต้อง');
+      const code = String(ln.account_code || '').trim();
+      const debit = parseAmount(ln.debit), credit = parseAmount(ln.credit);
+      if (!code && debit === 0 && credit === 0) return;
+      if (!code) throw new ApiError(400, `บรรทัดที่ ${i}: กรุณาเลือกชื่อบัญชี`);
+      const acc = accs[code];
+      if (!acc) throw new ApiError(400, `บรรทัดที่ ${i}: ไม่พบบัญชีรหัส ${code}`);
+      if (debit > 0 && credit > 0) throw new ApiError(400, `บรรทัดที่ ${i}: กรอกเดบิตหรือเครดิตอย่างใดอย่างหนึ่งเท่านั้น`);
+      if (debit === 0 && credit === 0) throw new ApiError(400, `บรรทัดที่ ${i}: กรุณากรอกยอดเดบิตหรือเครดิตของบัญชี ${acc.name}`);
+      let party = null;
+      if (acc.control) {
+        party = String(ln.party || '').split(/\s+/).filter(Boolean).join(' ');
+        if (!party) throw new ApiError(400, `บรรทัดที่ ${i}: บัญชี ${acc.name} ต้องระบุชื่อ${KIND_NAME[acc.control]}`);
+        if (party.length > 100) throw new ApiError(400, `บรรทัดที่ ${i}: ชื่อ${KIND_NAME[acc.control]}ยาวเกินไป`);
+      }
+      lines.push({ account_code: code, kind: acc.control || null, party, description: String(ln.description || '').trim().slice(0, 200), debit, credit });
+    });
+    if (lines.length < 2) throw new ApiError(400, 'ต้องมีอย่างน้อย 2 รายการ (ด้านเดบิตและด้านเครดิต)');
+    const td = sum(lines, x => x.debit), tc = sum(lines, x => x.credit);
+    if (td !== tc) throw new ApiError(400, `ยอดเดบิต (${fmtMoney(td)}) ไม่เท่ากับยอดเครดิต (${fmtMoney(tc)}) ผลต่าง ${fmtMoney(Math.abs(td - tc))} บาท จึงบันทึกไม่ได้`);
+    const has = (side, pred) => lines.some(x => x[side] > 0 && pred(accs[x.account_code]));
+    const name = JOURNALS[journal].name;
+    if (journal === 'purchase' && !has('credit', a => a.control === 'AP')) throw new ApiError(400, `${name}ใช้บันทึกการซื้อเชื่อ: ต้องมีรายการเครดิต "เจ้าหนี้การค้า" (ถ้าซื้อเป็นเงินสดให้บันทึกในสมุดรายวันจ่ายเงิน)`);
+    if (journal === 'sales' && !has('debit', a => a.control === 'AR')) throw new ApiError(400, `${name}ใช้บันทึกการขายเชื่อ: ต้องมีรายการเดบิต "ลูกหนี้การค้า" (ถ้าขายเป็นเงินสดให้บันทึกในสมุดรายวันรับเงิน)`);
+    if (journal === 'cash_receipt' && !has('debit', a => a.is_cash)) throw new ApiError(400, `${name}: ต้องมีรายการเดบิต เงินสด/เงินฝากธนาคาร`);
+    if (journal === 'cash_payment' && !has('credit', a => a.is_cash)) throw new ApiError(400, `${name}: ต้องมีรายการเครดิต เงินสด/เงินฝากธนาคาร`);
+    return { journal, doc_no, date, description, lines };
+  }
+  function getParty(db, kind, name) {
+    const low = name.toLowerCase();
+    for (const p of Object.values(db.parties)) if (p.kind === kind && p.name.toLowerCase() === low) return p.id;
+    const id = db.pnext++;
+    db.parties[id] = { id, kind, name };
+    return id;
+  }
+  function cleanupParties(db) {
+    const used = new Set();
+    db.entries.forEach(e => e.lines.forEach(l => { if (l.pid) used.add(l.pid); }));
+    Object.keys(db.parties).forEach(k => { if (!used.has(+k)) delete db.parties[k]; });
+  }
+  const dupDoc = (db, journal, doc, exceptId) => db.entries.some(e => e.journal === journal && e.id !== exceptId && e.doc_no.toLowerCase() === doc.toLowerCase());
+  function buildLines(db, norm) {
+    return norm.lines.map((l, i) => ({ line_no: i + 1, account_code: l.account_code, pid: l.party ? getParty(db, l.kind, l.party) : null,
+      description: l.description, debit: l.debit, credit: l.credit }));
+  }
+  function shape(db, e) {
+    const accs = accMap(db);
+    const lines = e.lines.map(l => ({ id: e.id * 1000 + l.line_no, line_no: l.line_no, account_code: l.account_code,
+      account_name: accs[l.account_code] ? accs[l.account_code].name : l.account_code, party: l.pid && db.parties[l.pid] ? db.parties[l.pid].name : null,
+      description: l.description, debit: l.debit, credit: l.credit }));
+    return { id: e.id, journal: e.journal, journal_name: JOURNALS[e.journal].name, doc_no: e.doc_no, date: e.date, description: e.description,
+      created_at: e.created_at, updated_at: e.updated_at, lines, total_debit: sum(lines, x => x.debit), total_credit: sum(lines, x => x.credit) };
+  }
+  function getEntry(db, id) {
+    const e = db.entries.find(x => x.id === id);
+    if (!e) throw new ApiError(404, 'ไม่พบรายการ (อาจถูกลบไปแล้ว)');
+    return shape(db, e);
+  }
+
+  /* ---------- สมุดรายวัน ---------- */
+  function entriesList(q) {
+    const j = q.get('journal');
+    if (!JOURNALS[j]) throw new ApiError(400, 'ไม่พบสมุดรายวันที่ระบุ');
+    const df = optDate(q.get('from')), dt = optDate(q.get('to')), term = (q.get('q') || '').trim().toLowerCase();
+    let cents = null;
+    if (term && /^\d+(\.\d{1,2})?$/.test(term.replace(/,/g, ''))) cents = parseAmount(term);
+    const accs = accMap(DB);
+    const list = DB.entries.filter(e => e.journal === j && (!df || e.date >= df) && (!dt || e.date <= dt)).filter(e => {
+      if (!term) return true;
+      if (e.doc_no.toLowerCase().includes(term) || e.description.toLowerCase().includes(term)) return true;
+      return e.lines.some(l => {
+        const a = accs[l.account_code], p = l.pid && DB.parties[l.pid];
+        return (a && (a.name.toLowerCase().includes(term) || a.code.toLowerCase().includes(term))) || l.description.toLowerCase().includes(term)
+          || (p && p.name.toLowerCase().includes(term)) || (cents !== null && (l.debit === cents || l.credit === cents));
+      });
+    }).sort(cmpEntry).map(e => shape(DB, e));
+    return { entries: list, total_debit: sum(list, e => e.total_debit), total_credit: sum(list, e => e.total_credit) };
+  }
+  function nextDoc(q) {
+    const j = q.get('journal');
+    if (!JOURNALS[j]) throw new ApiError(400, 'ไม่พบสมุดรายวันที่ระบุ');
+    const pre = JOURNALS[j].prefix, re = new RegExp('^' + pre + '-(\\d+)$', 'i');
+    let best = 0;
+    DB.entries.filter(e => e.journal === j).forEach(e => { const m = re.exec(e.doc_no); if (m) best = Math.max(best, parseInt(m[1], 10)); });
+    return { doc_no: `${pre}-${String(best + 1).padStart(4, '0')}` };
+  }
+  function entryCreate(body) {
+    const rid = String(body.request_id || '').slice(0, 64) || null;
+    return tx(db => {
+      if (rid) { const ex = db.entries.find(e => e.request_id === rid); if (ex) return { entry: shape(db, ex), duplicate: true }; }
+      const norm = normalize(db, body, body.journal);
+      if (dupDoc(db, norm.journal, norm.doc_no, null)) throw new ApiError(409, 'เลขที่เอกสารนี้มีอยู่แล้วในสมุดรายวันนี้ กรุณาใช้เลขที่อื่น (ป้องกันการบันทึกรายการซ้ำ)');
+      const ts = nowIso();
+      const e = { id: db.nextId++, journal: norm.journal, doc_no: norm.doc_no, date: norm.date, description: norm.description, request_id: rid, created_at: ts, updated_at: ts, lines: [] };
+      e.lines = buildLines(db, norm);
+      db.entries.push(e);
+      return { entry: shape(db, e) };
+    });
+  }
+  function entryUpdate(id, body) {
+    return tx(db => {
+      const e = db.entries.find(x => x.id === id);
+      if (!e) throw new ApiError(404, 'ไม่พบรายการ (อาจถูกลบไปแล้ว)');
+      const norm = normalize(db, body, e.journal);
+      if (dupDoc(db, e.journal, norm.doc_no, id)) throw new ApiError(409, 'เลขที่เอกสารนี้มีอยู่แล้วในสมุดรายวันนี้ กรุณาใช้เลขที่อื่น (ป้องกันการบันทึกรายการซ้ำ)');
+      e.doc_no = norm.doc_no; e.date = norm.date; e.description = norm.description; e.updated_at = nowIso();
+      e.lines = buildLines(db, norm);
+      return { entry: shape(db, e) };
+    });
+  }
+  function entryDelete(id) {
+    return tx(db => {
+      const i = db.entries.findIndex(x => x.id === id);
+      if (i < 0) throw new ApiError(404, 'ไม่พบรายการ (อาจถูกลบไปแล้ว)');
+      db.entries.splice(i, 1);
+      return { ok: true };
+    });
+  }
+
+  /* ---------- ผังบัญชี ---------- */
+  const usedCount = (db, code) => sum(db.entries, e => e.lines.filter(l => l.account_code === code).length);
+  function accountsList() {
+    return { accounts: sortedAcc(DB).map(a => Object.assign(accDict(a), { lines: usedCount(DB, a.code) })), types: ACCOUNT_TYPES };
+  }
+  function cleanAccount(b) {
+    const name = String(b.name || '').split(/\s+/).filter(Boolean).join(' ');
+    if (!name) throw new ApiError(400, 'กรุณากรอกชื่อบัญชี');
+    if (name.length > 100) throw new ApiError(400, 'ชื่อบัญชียาวเกินไป');
+    const type = b.type;
+    if (!ACCOUNT_TYPES[type]) throw new ApiError(400, 'กรุณาเลือกหมวดบัญชี');
+    const normal = b.normal || (type === 'asset' || type === 'expense' ? 'D' : 'C');
+    if (normal !== 'D' && normal !== 'C') throw new ApiError(400, 'ด้านปกติของบัญชีไม่ถูกต้อง');
+    const control = b.control || null;
+    if (control !== null && control !== 'AR' && control !== 'AP') throw new ApiError(400, 'ประเภทบัญชีคุมยอดไม่ถูกต้อง');
+    if (control === 'AR' && (type !== 'asset' || normal !== 'D')) throw new ApiError(400, 'บัญชีคุมลูกหนี้ต้องเป็นสินทรัพย์ ด้านปกติเดบิต');
+    if (control === 'AP' && (type !== 'liability' || normal !== 'C')) throw new ApiError(400, 'บัญชีคุมเจ้าหนี้ต้องเป็นหนี้สิน ด้านปกติเครดิต');
+    const is_cash = b.is_cash ? 1 : 0;
+    if (is_cash && type !== 'asset') throw new ApiError(400, 'บัญชีเงินสด/ธนาคารต้องเป็นสินทรัพย์');
+    return { name, type, normal, control, is_cash };
+  }
+  function accountCreate(b) {
+    const code = String(b.code || '').trim();
+    if (!/^[0-9A-Za-z-]{2,10}$/.test(code)) throw new ApiError(400, 'รหัสบัญชีใช้ตัวเลข/ตัวอักษรอังกฤษ 2-10 ตัว');
+    return tx(db => {
+      const c = cleanAccount(b);
+      if (db.accounts.some(a => a.code === code)) throw new ApiError(409, `รหัสบัญชี ${code} มีอยู่แล้ว`);
+      db.accounts.push(Object.assign({ code }, c));
+      return { ok: true };
+    });
+  }
+  function accountUpdate(code, b) {
+    return tx(db => {
+      const cur = db.accounts.find(a => a.code === code);
+      if (!cur) throw new ApiError(404, 'ไม่พบบัญชี');
+      const body = usedCount(db, code) ? Object.assign({}, b, { type: cur.type, normal: cur.normal, control: cur.control, is_cash: cur.is_cash }) : b;
+      Object.assign(cur, cleanAccount(body));
+      return { ok: true };
+    });
+  }
+  function accountDelete(code) {
+    return tx(db => {
+      const i = db.accounts.findIndex(a => a.code === code);
+      if (i < 0) throw new ApiError(404, 'ไม่พบบัญชี');
+      if (usedCount(db, code)) throw new ApiError(409, 'บัญชีนี้มีรายการบัญชีแล้ว ลบไม่ได้');
+      db.accounts.splice(i, 1);
+      return { ok: true };
+    });
+  }
+
+  /* ---------- แยกประเภท ---------- */
+  function totals(db, asof) {
+    const t = {};
+    db.accounts.forEach(a => { t[a.code] = { a, d: 0, c: 0, n: 0 }; });
+    db.entries.forEach(e => { if (asof && e.date > asof) return; e.lines.forEach(l => { const x = t[l.account_code]; if (x) { x.d += l.debit; x.c += l.credit; x.n++; } }); });
+    return sortedAcc(db).map(a => t[a.code]);
+  }
+  function ledgerSummary(q) {
+    return { accounts: totals(DB, optDate(q.get('to'))).map(r => Object.assign(accDict(r.a), { debit: r.d, credit: r.c, balance: r.d - r.c, count: r.n })) };
+  }
+  function ledger(q) {
+    const acc = DB.accounts.find(a => a.code === q.get('account'));
+    if (!acc) throw new ApiError(404, 'ไม่พบบัญชี');
+    const df = optDate(q.get('from')), dt = optDate(q.get('to'));
+    let opening = 0; const rows = [];
+    DB.entries.slice().sort(cmpEntry).forEach(e => e.lines.forEach(l => {
+      if (l.account_code !== acc.code) return;
+      if (df && e.date < df) { opening += l.debit - l.credit; return; }
+      if (dt && e.date > dt) return;
+      rows.push({ e, l });
+    }));
+    let bal = opening;
+    const out = rows.map(({ e, l }) => {
+      bal += l.debit - l.credit;
+      const p = l.pid && DB.parties[l.pid];
+      return { entry_id: e.id, date: e.date, journal: e.journal, journal_name: JOURNALS[e.journal].name, doc_no: e.doc_no,
+        description: l.description || e.description, party: p ? p.name : null, debit: l.debit, credit: l.credit, balance: bal };
+    });
+    return { account: accDict(acc), opening, rows: out, total_debit: sum(out, r => r.debit), total_credit: sum(out, r => r.credit), closing: bal };
+  }
+  function kindArg(q) {
+    const k = q.get('kind');
+    if (!KIND_NAME[k]) throw new ApiError(400, 'ประเภทต้องเป็นลูกหนี้ (AR) หรือเจ้าหนี้ (AP)');
+    return k;
+  }
+  function subSummary(q) {
+    const kind = kindArg(q), asof = optDate(q.get('to')), sign = kind === 'AR' ? 1 : -1;
+    const agg = {};
+    DB.entries.forEach(e => { if (asof && e.date > asof) return; e.lines.forEach(l => { if (!l.pid) return; const x = agg[l.pid] || (agg[l.pid] = { d: 0, c: 0, n: 0 }); x.d += l.debit; x.c += l.credit; x.n++; }); });
+    const parties = Object.values(DB.parties).filter(p => p.kind === kind).sort((a, b) => a.name.localeCompare(b.name, 'th')).map(p => {
+      const x = agg[p.id] || { d: 0, c: 0, n: 0 };
+      return { id: p.id, name: p.name, debit: x.d, credit: x.c, balance: sign * (x.d - x.c), count: x.n };
+    });
+    const ctrl = totals(DB, asof).filter(r => r.a.control === kind);
+    const cbal = sum(ctrl, r => sign * (r.d - r.c)), total = sum(parties, p => p.balance);
+    return { kind, parties, total, control_accounts: ctrl.map(r => ({ code: r.a.code, name: r.a.name, balance: sign * (r.d - r.c) })), control_balance: cbal, matches: total === cbal };
+  }
+  function subDetail(q) {
+    const kind = kindArg(q), pid = parseInt(q.get('party'), 10);
+    const party = DB.parties[pid];
+    if (!party || party.kind !== kind) throw new ApiError(404, `ไม่พบ${KIND_NAME[kind]}รายนี้`);
+    const sign = kind === 'AR' ? 1 : -1, df = optDate(q.get('from')), dt = optDate(q.get('to')), accs = accMap(DB);
+    let opening = 0; const rows = [];
+    DB.entries.slice().sort(cmpEntry).forEach(e => e.lines.forEach(l => {
+      if (l.pid !== pid) return;
+      if (df && e.date < df) { opening += sign * (l.debit - l.credit); return; }
+      if (dt && e.date > dt) return;
+      rows.push({ e, l });
+    }));
+    let bal = opening;
+    const out = rows.map(({ e, l }) => {
+      bal += sign * (l.debit - l.credit);
+      return { entry_id: e.id, date: e.date, journal: e.journal, journal_name: JOURNALS[e.journal].name, doc_no: e.doc_no,
+        description: l.description || e.description, account_name: accs[l.account_code].name, debit: l.debit, credit: l.credit, balance: bal };
+    });
+    return { kind, party: { id: party.id, name: party.name }, opening, rows: out, total_debit: sum(out, r => r.debit), total_credit: sum(out, r => r.credit), closing: bal };
+  }
+  const partiesList = q => ({ parties: Object.values(DB.parties).filter(p => p.kind === kindArg(q)).map(p => p.name).sort((a, b) => a.localeCompare(b, 'th')) });
+
+  /* ---------- งบทดลอง ---------- */
+  function trial(asof, all) {
+    const rows = []; let td = 0, tc = 0;
+    totals(DB, asof).forEach(r => {
+      if (r.n === 0 && !all) return;
+      const net = r.d - r.c, debit = net > 0 ? net : 0, credit = net < 0 ? -net : 0;
+      td += debit; tc += credit;
+      rows.push({ code: r.a.code, name: r.a.name, type: r.a.type, type_name: ACCOUNT_TYPES[r.a.type], debit, credit });
+    });
+    const bad = DB.entries.filter(e => !asof || e.date <= asof).map(e => ({ e, d: sum(e.lines, l => l.debit), c: sum(e.lines, l => l.credit) }))
+      .filter(x => x.d !== x.c).map(x => ({ id: x.e.id, journal_name: JOURNALS[x.e.journal].name, doc_no: x.e.doc_no, debit: x.d, credit: x.c }));
+    return { asof, rows, total_debit: td, total_credit: tc, balanced: td === tc && !bad.length, difference: Math.abs(td - tc), unbalanced_entries: bad };
+  }
+  function trialCsv(q) {
+    const t = trial(optDate(q.get('asof')), q.get('all') === '1');
+    const esc = v => { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const lines = [[DB.settings.company_name], ['งบทดลอง ' + (t.asof ? 'ณ วันที่ ' + thaiLong(t.asof) : 'ทุกรายการ')], [], ['รหัสบัญชี', 'ชื่อบัญชี', 'เดบิต', 'เครดิต']];
+    t.rows.forEach(r => lines.push([r.code, r.name, r.debit ? plain(r.debit) : '', r.credit ? plain(r.credit) : '']));
+    lines.push(['', 'รวม', plain(t.total_debit), plain(t.total_credit)]);
+    lines.push(['', 'ผลการตรวจสอบ', t.balanced ? 'ยอดเดบิตเท่ากับเครดิต' : 'ยอดไม่เท่ากัน ผลต่าง ' + plain(t.difference)]);
+    return lines.map(r => r.map(esc).join(',')).join('\r\n');
+  }
+
+  /* ---------- หน้าแรก ---------- */
+  function dashboard() {
+    let rev = 0, exp = 0, cash = 0, ar = 0, ap = 0;
+    totals(DB).forEach(r => {
+      const net = r.d - r.c;
+      if (r.a.type === 'revenue') rev -= net; else if (r.a.type === 'expense') exp += net;
+      if (r.a.is_cash) cash += net;
+      if (r.a.control === 'AR') ar += net;
+      if (r.a.control === 'AP') ap -= net;
+    });
+    const accs = accMap(DB), months = {};
+    DB.entries.forEach(e => e.lines.forEach(l => {
+      const a = accs[l.account_code];
+      if (!a || (a.type !== 'revenue' && a.type !== 'expense')) return;
+      const m = months[e.date.slice(0, 7)] || (months[e.date.slice(0, 7)] = { month: e.date.slice(0, 7), revenue: 0, expense: 0 });
+      if (a.type === 'revenue') m.revenue += l.credit - l.debit; else m.expense += l.debit - l.credit;
+    }));
+    const counts = {}; Object.keys(JOURNALS).forEach(k => { counts[k] = 0; });
+    DB.entries.forEach(e => { counts[e.journal]++; });
+    const recent = DB.entries.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id)).slice(0, 8).map(e => shape(DB, e));
+    return { revenue: rev, expense: exp, profit: rev - exp, cash, receivable: ar, payable: ap,
+      months: Object.keys(months).sort().slice(-6).map(k => months[k]),
+      journals: Object.keys(JOURNALS).map(k => ({ key: k, name: JOURNALS[k].name, count: counts[k] })), recent, total_entries: DB.entries.length };
+  }
+
+  /* ---------- ตั้งค่า / สำรองข้อมูล ---------- */
+  function settingsUpdate(b) {
+    const name = String(b.company_name || '').split(/\s+/).filter(Boolean).join(' ');
+    if (!name) throw new ApiError(400, 'กรุณากรอกชื่อกิจการ');
+    if (name.length > 120) throw new ApiError(400, 'ชื่อกิจการยาวเกินไป');
+    return tx(db => { db.settings.company_name = name; return { company_name: name }; });
+  }
+  function exportData() {
+    return { format: 'acc-journal-backup', version: 1, exported_at: nowIso(), settings: { company_name: DB.settings.company_name },
+      accounts: sortedAcc(DB).map(a => ({ code: a.code, name: a.name, type: a.type, normal: a.normal, control: a.control || null, is_cash: a.is_cash })),
+      entries: DB.entries.slice().sort(cmpEntry).map(e => ({ journal: e.journal, doc_no: e.doc_no, date: e.date, description: e.description,
+        lines: e.lines.map(l => ({ account_code: l.account_code, party: l.pid && DB.parties[l.pid] ? DB.parties[l.pid].name : null, description: l.description,
+          debit: l.debit ? plain(l.debit) : '0.00', credit: l.credit ? plain(l.credit) : '0.00' })) })) };
+  }
+  const readBackups = () => { try { return JSON.parse(lsGet(BKEY)) || []; } catch (e) { return []; } };
+  function writeBackups(list) {
+    while (list.length) { if (lsSet(BKEY, JSON.stringify(list))) return; if (list.length <= 1) break; list.shift(); }
+    throw new ApiError(500, 'เก็บไฟล์สำรองในเบราว์เซอร์ไม่ได้ (พื้นที่เต็ม) กรุณาใช้ปุ่มดาวน์โหลดไฟล์สำรองแทน');
+  }
+  function makeBackup(kind) {
+    const list = readBackups(), d = new Date(), p = n => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+    let name = `${kind}_${stamp}`, n = 1;
+    while (list.some(b => b.name === name)) name = `${kind}_${stamp}_${++n}`;
+    list.push({ name, kind, modified: nowIso(), data: JSON.stringify(DB) });
+    const beforeOnly = list.filter(b => b.kind === 'before');
+    while (beforeOnly.length > 3) { const old = beforeOnly.shift(); list.splice(list.indexOf(old), 1); }
+    while (list.length > 8) list.shift();
+    writeBackups(list);
+    return name;
+  }
+  function restoreBackup(name) {
+    const b = readBackups().find(x => x.name === name);
+    if (!b) throw new ApiError(404, 'ไม่พบไฟล์สำรอง');
+    let data;
+    try { data = JSON.parse(b.data); } catch (e) { throw new ApiError(400, 'ไฟล์สำรองนี้ใช้งานไม่ได้'); }
+    if (!data || !Array.isArray(data.entries) || !Array.isArray(data.accounts)) throw new ApiError(400, 'ไฟล์สำรองนี้ใช้งานไม่ได้');
+    const safety = makeBackup('before');
+    DB = data; persist();
+    return { ok: true, safety_backup: safety };
+  }
+  function importData(payload, skipBackup) {
+    if (!payload || payload.format !== 'acc-journal-backup') throw new ApiError(400, 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของระบบนี้');
+    if (!Array.isArray(payload.accounts) || !Array.isArray(payload.entries) || !payload.accounts.length) throw new ApiError(400, 'โครงสร้างไฟล์สำรองไม่ถูกต้อง');
+    const safety = skipBackup ? null : makeBackup('before');
+    const n = tx(db => {
+      db.entries = []; db.parties = {}; db.accounts = [];
+      payload.accounts.forEach(a => {
+        if (!a || typeof a !== 'object') throw new ApiError(400, 'โครงสร้างผังบัญชีในไฟล์ไม่ถูกต้อง');
+        const code = String(a.code || '').trim();
+        if (!/^[0-9A-Za-z-]{2,10}$/.test(code)) throw new ApiError(400, `รหัสบัญชีในไฟล์ไม่ถูกต้อง: ${code}`);
+        if (db.accounts.some(x => x.code === code)) throw new ApiError(400, `รหัสบัญชีซ้ำในไฟล์: ${code}`);
+        db.accounts.push(Object.assign({ code }, cleanAccount(a)));
+      });
+      payload.entries.forEach(e => {
+        const ref = e && e.doc_no !== undefined ? e.doc_no : '?';
+        try {
+          if (!e || typeof e !== 'object') throw new ApiError(400, 'รูปแบบรายการไม่ถูกต้อง');
+          const norm = normalize(db, e, e.journal);
+          if (dupDoc(db, norm.journal, norm.doc_no, null)) throw new ApiError(400, 'เลขที่เอกสารซ้ำ');
+          const ts = nowIso();
+          const row = { id: db.nextId++, journal: norm.journal, doc_no: norm.doc_no, date: norm.date, description: norm.description, request_id: null, created_at: ts, updated_at: ts, lines: [] };
+          row.lines = buildLines(db, norm); db.entries.push(row);
+        } catch (err) { if (err instanceof ApiError) throw new ApiError(400, `นำเข้าไม่สำเร็จที่เอกสาร ${ref}: ${err.msg}`); throw err; }
+      });
+      const c = payload.settings && payload.settings.company_name;
+      if (c) db.settings.company_name = String(c).slice(0, 120);
+      return db.entries.length;
+    });
+    return { ok: true, entries: n, safety_backup: safety };
+  }
+  function resetAll(b) {
+    if (b.confirm !== 'ล้างข้อมูล') throw new ApiError(400, 'ต้องพิมพ์คำว่า "ล้างข้อมูล" เพื่อยืนยัน');
+    const safety = makeBackup('before');
+    tx(db => { db.entries = []; db.parties = {}; });
+    return { ok: true, safety_backup: safety };
+  }
+
+  /* ---------- เส้นทาง ---------- */
+  function route(method, path, q, body) {
+    let m;
+    if (method === 'GET') {
+      if (path === '/api/export.json') return { text: JSON.stringify(exportData(), null, 2), name: 'ไฟล์สำรองข้อมูล (JSON)' };
+      if (path === '/api/trial-balance.csv') return { text: trialCsv(q), name: 'งบทดลอง (CSV)' };
+      if ((m = /^\/api\/backups\/([^/]+)$/.exec(path))) { const b = readBackups().find(x => x.name === decodeURIComponent(m[1])); if (!b) throw new ApiError(404, 'ไม่พบไฟล์สำรอง'); return { text: b.data, name: b.name }; }
+      if (path === '/api/backups') return { backups: readBackups().map(b => ({ name: b.name, size: b.data.length, kind: b.kind, modified: b.modified })).reverse() };
+      if (path === '/api/dashboard') return dashboard();
+      if (path === '/api/settings') return { company_name: DB.settings.company_name };
+      if (path === '/api/accounts') return accountsList();
+      if (path === '/api/parties') return partiesList(q);
+      if (path === '/api/entries') return entriesList(q);
+      if (path === '/api/next-doc') return nextDoc(q);
+      if (path === '/api/ledger/summary') return ledgerSummary(q);
+      if (path === '/api/ledger') return ledger(q);
+      if (path === '/api/subledger/summary') return subSummary(q);
+      if (path === '/api/subledger') return subDetail(q);
+      if (path === '/api/trial-balance') return trial(optDate(q.get('asof')), q.get('all') === '1');
+      if ((m = /^\/api\/entries\/(\d+)$/.exec(path))) return { entry: getEntry(DB, +m[1]) };
+    } else if (method === 'POST') {
+      if (path === '/api/entries') return entryCreate(body);
+      if (path === '/api/accounts') return accountCreate(body);
+      if (path === '/api/backups') return { name: makeBackup('manual') };
+      if ((m = /^\/api\/backups\/([^/]+)\/restore$/.exec(path))) return restoreBackup(decodeURIComponent(m[1]));
+      if (path === '/api/import') return importData(body);
+      if (path === '/api/reset') return resetAll(body);
+    } else if (method === 'PUT') {
+      if ((m = /^\/api\/entries\/(\d+)$/.exec(path))) return entryUpdate(+m[1], body);
+      if ((m = /^\/api\/accounts\/([^/]+)$/.exec(path))) return accountUpdate(decodeURIComponent(m[1]), body);
+      if (path === '/api/settings') return settingsUpdate(body);
+    } else if (method === 'DELETE') {
+      if ((m = /^\/api\/entries\/(\d+)$/.exec(path))) return entryDelete(+m[1]);
+      if ((m = /^\/api\/accounts\/([^/]+)$/.exec(path))) return accountDelete(decodeURIComponent(m[1]));
+      if ((m = /^\/api\/backups\/([^/]+)$/.exec(path))) {
+        const name = decodeURIComponent(m[1]), list = readBackups(), i = list.findIndex(x => x.name === name);
+        if (i < 0) throw new ApiError(404, 'ไม่พบไฟล์สำรอง');
+        list.splice(i, 1); writeBackups(list); return { ok: true };
+      }
+    }
+    throw new ApiError(404, 'ไม่พบบริการที่เรียก');
+  }
+
+  /* ---------- แทนที่ fetch ให้เรียกตรรกะด้านบน ---------- */
+  const realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function (url, opt) {
+    const u = new URL(String(url), 'http://local');
+    if (!u.pathname.startsWith('/api/')) return realFetch ? realFetch(url, opt) : Promise.reject(new Error('blocked'));
+    let status = 200, data;
+    try {
+      const method = ((opt && opt.method) || 'GET').toUpperCase();
+      let body = {};
+      if (opt && opt.body) body = JSON.parse(opt.body);
+      data = route(method, u.pathname, u.searchParams, body);
+    } catch (e) {
+      if (e instanceof ApiError) { status = e.status; data = { error: e.msg }; }
+      else { status = 500; data = { error: 'เกิดข้อผิดพลาดภายในระบบ' }; }
+    }
+    return Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(data) });
+  };
+
+  /* เปิดครั้งแรก (ยังไม่มีข้อมูลในเบราว์เซอร์นี้) ให้ลงรายการตามโจทย์ให้อัตโนมัติ */
+  if (needSeed && window.__SEED) { try { importData(window.__SEED, true); } catch (e) { /* ใช้ระบบเปล่าต่อไป */ } }
+
+  /* ---------- ดาวน์โหลดใช้ไม่ได้ในหน้านี้ จึงแสดงข้อความให้คัดลอกแทน ---------- */
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest && ev.target.closest('a[href^="/api/"]');
+    if (a) {
+      ev.preventDefault();
+      const u = new URL(a.getAttribute('href'), 'http://local');
+      let r;
+      try { r = route('GET', u.pathname, u.searchParams); } catch (e) { toast(e.msg || e.message, 'err'); return; }
+      showText(r.name, r.text);
+      return;
+    }
+    const nav = ev.target.closest && ev.target.closest('a[href^="#/"]');
+    if (nav && !nav.dataset.act) { ev.preventDefault(); go(nav.getAttribute('href').slice(2)); }
+  }, true);
+
+  window.showText = function (title, text) {
+    const m = openModal(`<div class="modal-h"><h3>${esc(title)}</h3><button type="button" class="x-btn" data-act="closeModal" aria-label="ปิด">×</button></div>
+      <div class="modal-b"><p class="muted" style="margin-top:0">หน้านี้ดาวน์โหลดไฟล์โดยตรงไม่ได้ กด “คัดลอก” แล้ววางลงในไฟล์ข้อความของคุณ (เช่น Notepad หรือ Excel) แล้วบันทึกเก็บไว้</p>
+      <textarea id="txtOut" readonly rows="14" style="font-family:monospace;font-size:13px"></textarea></div>
+      <div class="modal-f"><button type="button" class="btn" id="txtCopy">คัดลอกทั้งหมด</button><button type="button" class="btn ghost" data-act="closeModal">ปิด</button></div>`);
+    const ta = m.querySelector('#txtOut'); ta.value = text;
+    m.querySelector('#txtCopy').onclick = async () => {
+      try { await navigator.clipboard.writeText(text); toast('คัดลอกแล้ว', 'ok'); }
+      catch (e) { ta.focus(); ta.select(); try { document.execCommand('copy'); toast('คัดลอกแล้ว', 'ok'); } catch (e2) { toast('กรุณาเลือกข้อความแล้วคัดลอกเอง', 'err'); } }
+    };
+  };
+})();
+
+</script>
+<script>
+'use strict';
+/* ระบบบัญชีสมุดรายวันเฉพาะ — หน้าเว็บ (ภาษาไทย) */
+
+const JOURNALS = {
+  purchase: { name: 'สมุดรายวันซื้อ', hint: 'บันทึกการซื้อสินค้าเป็นเงินเชื่อ (เดบิต ซื้อสินค้า / เครดิต เจ้าหนี้การค้า)', defaults: [['5100', 'dr'], ['2100', 'cr']] },
+  sales: { name: 'สมุดรายวันขาย', hint: 'บันทึกการขายสินค้าเป็นเงินเชื่อ (เดบิต ลูกหนี้การค้า / เครดิต ขายสินค้า)', defaults: [['1100', 'dr'], ['4100', 'cr']] },
+  cash_receipt: { name: 'สมุดรายวันรับเงิน', hint: 'บันทึกการรับเงินทุกชนิด เช่น รับชำระหนี้จากลูกหนี้ ขายเงินสด (เดบิต เงินสด/ธนาคาร)', defaults: [['1000', 'dr'], ['1100', 'cr']] },
+  cash_payment: { name: 'สมุดรายวันจ่ายเงิน', hint: 'บันทึกการจ่ายเงินทุกชนิด เช่น จ่ายชำระหนี้เจ้าหนี้ จ่ายค่าใช้จ่าย (เครดิต เงินสด/ธนาคาร)', defaults: [['2100', 'dr'], ['1000', 'cr']] },
+  general: { name: 'สมุดรายวันทั่วไป', hint: 'บันทึกรายการอื่นที่ไม่เข้าสมุดรายวันเฉพาะ เช่น รายการปรับปรุง ลงทุน ส่งคืนสินค้า', defaults: [['', ''], ['', '']] },
+};
+const THAI_MONTH_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const TYPE_ORDER = ['asset', 'liability', 'equity', 'revenue', 'expense'];
+const TYPE_NAME = { asset: 'สินทรัพย์', liability: 'หนี้สิน', equity: 'ส่วนของเจ้าของ', revenue: 'รายได้', expense: 'ค่าใช้จ่าย' };
+
+const S = { accounts: [], company: 'ซันนี่', jf: {}, lf: { from: '', to: '', onlyActive: true, q: '' }, trial: { asof: '', all: false }, openNew: null, cur: null };
+
+/* ---------- ตัวช่วย ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const main = $('#main');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => (n / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const blank = n => (n ? money(n) : '');
+const bahtInput = n => (n / 100).toFixed(2);
+const thDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}/${m}/${+y + 543}`; };
+const thDateLong = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-').map(Number); return `${d} ${THAI_MONTH_SHORT[m - 1]} ${y + 543}`; };
+const thDateTime = s => (s ? `${thDate(s.slice(0, 10))} ${s.slice(11, 16)} น.` : '');
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const uuid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+const sideText = n => (n > 0 ? 'เดบิต' : n < 0 ? 'เครดิต' : '');
+const accByCode = code => S.accounts.find(a => a.code === code);
+const kindName = k => (k === 'AR' ? 'ลูกหนี้' : 'เจ้าหนี้');
+
+function toSatang(s) {
+  s = String(s ?? '').replace(/,/g, '').trim();
+  if (s === '') return 0;
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return NaN;
+  const [i, f = ''] = s.split('.');
+  return parseInt(i, 10) * 100 + parseInt((f + '00').slice(0, 2), 10);
+}
+
+async function api(method, url, body) {
+  const opt = { method, headers: {} };
+  if (method !== 'GET') { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body === undefined ? {} : body); }
+  let res;
+  try { res = await fetch(url, opt); }
+  catch (e) { throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบว่าเปิดโปรแกรม server.py ค้างไว้อยู่'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `เกิดข้อผิดพลาด (${res.status})`);
+  return data;
+}
+
+function toast(msg, type = '') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), type === 'err' ? 6000 : 3200);
+}
+
+function closeModal() { $('#modalRoot').innerHTML = ''; }
+function openModal(html, narrow) {
+  $('#modalRoot').innerHTML = `<div class="modal-back"><div class="modal ${narrow ? 'narrow' : ''}" role="dialog" aria-modal="true">${html}</div></div>`;
+  return $('#modalRoot .modal');
+}
+function confirmDialog({ title, body, ok = 'ยืนยัน', danger = false, input = '' }) {
+  return new Promise(resolve => {
+    openModal(`<div class="modal-h"><h3>${esc(title)}</h3></div><div class="modal-b">${body}${input ? `<label class="field" style="margin-top:12px">${esc(input)}<input id="cdText" autocomplete="off"></label>` : ''}</div>
+      <div class="modal-f"><button type="button" class="btn ghost" id="cdNo">ยกเลิก</button><button type="button" class="btn ${danger ? 'danger solid' : ''}" id="cdYes">${esc(ok)}</button></div>`, true);
+    $('#cdNo').onclick = () => { closeModal(); resolve(input ? null : false); };
+    $('#cdYes').onclick = () => { const v = input ? $('#cdText').value : true; closeModal(); resolve(v); };
+    (input ? $('#cdText') : $('#cdNo')).focus();
+  });
+}
+
+async function loadAccounts() { S.accounts = (await api('GET', '/api/accounts')).accounts; }
+async function loadSettings() {
+  S.company = (await api('GET', '/api/settings')).company_name;
+  const el = $('#brandCompany'); if (el) el.textContent = S.company;
+}
+
+/* ---------- เมนูซ้าย ---------- */
+const NAV = [
+  { g: 'ภาพรวม', items: [{ h: 'dashboard', t: 'หน้าแรก', n: '⌂' }] },
+  { g: 'สมุดรายวันเฉพาะ 5 เล่ม', items: Object.keys(JOURNALS).map((k, i) => ({ h: 'journal/' + k, t: JOURNALS[k].name, n: i + 1 })) },
+  { g: 'บัญชีแยกประเภท', items: [{ h: 'ledger/general', t: 'แยกประเภททั่วไป', n: 'ท' }, { h: 'ledger/ar', t: 'ลูกหนี้การค้ารายตัว', n: 'ล' }, { h: 'ledger/ap', t: 'เจ้าหนี้การค้ารายตัว', n: 'จ' }] },
+  { g: 'รายงาน', items: [{ h: 'trial', t: 'งบทดลอง', n: 'ง' }] },
+  { g: 'ตั้งค่า', items: [{ h: 'accounts', t: 'ผังบัญชี', n: 'ผ' }, { h: 'backup', t: 'สำรอง/ส่งออกข้อมูล', n: 'ส' }] },
+];
+function buildSidebar() {
+  $('#sidebar').innerHTML = `
+    <div class="brand"><div class="brand-logo"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4"><path d="M9 6h10a4 4 0 0 1 4 4v16H13a4 4 0 0 1-4-4z"/><path d="M13 13h6M13 18h6"/></svg></div>
+      <div><div class="brand-title">ระบบบัญชีสมุดรายวันเฉพาะ</div><div class="brand-sub" id="brandCompany">${esc(S.company)}</div></div></div>
+    <nav class="nav">${NAV.map(g => `<div class="nav-group">${g.g}</div>` + g.items.map(i => `<a href="#/${i.h}" data-h="${i.h}" data-t="${esc(i.t)}"><span class="num">${i.n}</span>${esc(i.t)}</a>`).join('')).join('')}</nav>`;
+}
+function setActiveNav(path) {
+  let best = null;
+  $$('#sidebar .nav a').forEach(a => {
+    a.classList.remove('active');
+    const h = a.dataset.h;
+    if ((path === h || path.startsWith(h + '/')) && (!best || h.length > best.dataset.h.length)) best = a;
+  });
+  if (best) { best.classList.add('active'); $('#topTitle').textContent = best.dataset.t; }
+}
+
+/* ---------- ตัวจัดเส้นทาง ---------- */
+let renderToken = 0;
+const stale = t => t !== renderToken;
+const PAGES = {};
+const ACTIONS = {};
+
+async function route() {
+  const parts = (window.__path || '').split('/').filter(Boolean).map(decodeURIComponent);
+  const page = PAGES[parts[0]] ? parts[0] : 'dashboard';
+  document.body.classList.remove('menu-open');
+  setActiveNav(parts.length ? parts.join('/') : 'dashboard');
+  const token = ++renderToken;
+  S.cur = null;
+  try { await PAGES[page](parts.slice(1), token); }
+  catch (e) { if (!stale(token)) main.innerHTML = `<div class="banner bad">${esc(e.message)}</div>`; }
+}
+const go = h => { window.__path = h; window.scrollTo(0, 0); route(); };
+
+/* ---------- หน้าแรก ---------- */
+function niceTop(v) {
+  const baht = Math.max(v / 100, 1), mag = Math.pow(10, Math.floor(Math.log10(baht)));
+  for (const c of [1, 2, 2.5, 5, 10]) if (c * mag >= baht) return c * mag;
+  return 10 * mag;
+}
+const compact = baht => (baht >= 1e6 ? (baht / 1e6).toFixed(baht % 1e6 ? 1 : 0) + ' ล้าน' : baht.toLocaleString('en-US', { maximumFractionDigits: 0 }));
+
+function barChart(months) {
+  const W = 640, H = 270, pl = 62, pr = 10, pt = 18, pb = 36, iw = W - pl - pr, ih = H - pt - pb;
+  const top = niceTop(Math.max(1, ...months.flatMap(m => [m.revenue, m.expense])));
+  const y = baht => pt + ih - (Math.max(0, baht) / top) * ih;
+  let g = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = (top / 4) * i, yy = y(v);
+    g += `<line x1="${pl}" x2="${W - pr}" y1="${yy}" y2="${yy}" stroke="#e5edf9"/><text x="${pl - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#5b6b8c">${compact(v)}</text>`;
+  }
+  const gw = iw / months.length, bw = Math.min(36, gw * 0.3);
+  months.forEach((m, i) => {
+    const cx = pl + gw * i + gw / 2, [yy, mm] = m.month.split('-').map(Number);
+    [[m.revenue, '#3b82f6', -bw - 1], [m.expense, '#0a2a66', 1]].forEach(([v, col, dx]) => {
+      const h = Math.max(0, v / 100 / top) * ih;
+      g += `<rect x="${cx + dx}" y="${y(v / 100)}" width="${bw}" height="${h}" rx="3" fill="${col}"/>`;
+      if (v > 0) g += `<text x="${cx + dx + bw / 2}" y="${y(v / 100) - 4}" text-anchor="middle" font-size="10.5" fill="#14213d">${compact(v / 100)}</text>`;
+    });
+    g += `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="12" fill="#14213d">${THAI_MONTH_SHORT[mm - 1]} ${String(yy + 543).slice(2)}</text>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟรายได้และค่าใช้จ่ายรายเดือน">${g}</svg>
+    <div class="legend"><span><i style="background:#3b82f6"></i>รายได้ (รายรับ)</span><span><i style="background:#0a2a66"></i>ค่าใช้จ่าย (รายจ่าย)</span><span>หน่วย: บาท</span></div>`;
+}
+
+PAGES.dashboard = async (_, token) => {
+  const d = await api('GET', '/api/dashboard');
+  if (stale(token)) return;
+  const stat = (cls, label, v) => `<div class="stat ${cls}"><div class="label">${label}</div><div class="value ${v < 0 ? 'neg' : ''}">${money(v)}</div></div>`;
+  main.innerHTML = `
+    <div class="banner warn no-print">ข้อมูลของคุณเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ควรเข้าเมนู “สำรอง/ส่งออกข้อมูล” คัดลอกไฟล์สำรองเก็บไว้เป็นระยะ</div><div class="page-head"><div><h1>ภาพรวมกิจการ</h1><p>${esc(S.company)} · ข้อมูล ณ วันที่ ${thDateLong(todayISO())}</p></div>
+      <div class="actions"><a class="btn" href="#/journal/sales" data-act="newEntryLink" data-j="sales">+ บันทึกการขาย</a><a class="btn ghost" href="#/trial">ดูงบทดลอง</a></div></div>
+    <div class="grid stats">
+      ${stat('sky', 'รายได้รวม (รายรับ) บาท', d.revenue)}
+      ${stat('red', 'ค่าใช้จ่ายรวม (รายจ่าย) บาท', d.expense)}
+      ${stat('green', 'กำไร (ขาดทุน) สุทธิ บาท', d.profit)}
+      ${stat('navy', 'เงินสดและเงินฝากธนาคาร บาท', d.cash)}
+      ${stat('amber', 'ลูกหนี้การค้าคงค้าง บาท', d.receivable)}
+      ${stat('', 'เจ้าหนี้การค้าคงค้าง บาท', d.payable)}
+    </div>
+    <div class="grid two">
+      <div class="card"><h2>รายได้และค่าใช้จ่ายรายเดือน</h2>${d.months.length ? barChart(d.months) : '<div class="empty">ยังไม่มีรายการรายได้/ค่าใช้จ่าย<br>เริ่มบันทึกรายการในสมุดรายวันได้เลย</div>'}</div>
+      <div class="card"><h2>สมุดรายวัน 5 เล่ม</h2>
+        <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>สมุดรายวัน</th><th class="num">รายการ</th><th></th></tr></thead><tbody>
+        ${d.journals.map(j => `<tr><td><a href="#/journal/${j.key}">${esc(j.name)}</a></td><td class="num">${j.count}</td><td class="num"><button class="btn sm ghost" data-act="newEntry" data-j="${j.key}">+ เพิ่ม</button></td></tr>`).join('')}
+        </tbody></table></div></div>
+    </div>
+    <div class="card"><h2>รายการล่าสุด</h2>
+      ${d.recent.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>วันที่</th><th>สมุดรายวัน</th><th>เลขที่เอกสาร</th><th>รายละเอียด</th><th class="num">จำนวนเงิน</th></tr></thead><tbody>
+      ${d.recent.map(e => `<tr><td class="nowrap">${thDate(e.date)}</td><td>${esc(e.journal_name)}</td><td><button class="linkbtn" data-act="gotoDoc" data-j="${e.journal}" data-q="${esc(e.doc_no)}">${esc(e.doc_no)}</button></td><td>${esc(e.description || e.lines.map(l => l.account_name).join(' / '))}</td><td class="num">${money(e.total_debit)}</td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="empty">ยังไม่มีรายการบัญชี — เลือกสมุดรายวันจากเมนูซ้ายแล้วกด “+ เพิ่มรายการ”</div>'}
+    </div>`;
+};
+
+/* ---------- สมุดรายวัน ---------- */
+let jSeq = 0, jTimer = null;
+PAGES.journal = async ([key], token) => {
+  const J = JOURNALS[key];
+  if (!J) { go('dashboard'); return; }
+  const f = S.jf[key] || (S.jf[key] = { q: '', from: '', to: '' });
+  S.cur = { type: 'journal', key };
+  main.innerHTML = `
+    <div class="page-head"><div><h1>${esc(J.name)}</h1><p>${esc(J.hint)}</p></div>
+      <div class="actions no-print"><button class="btn" data-act="newEntry" data-j="${key}">+ เพิ่มรายการ</button></div></div>
+    <div class="card no-print"><div class="filters">
+      <label class="field grow">ค้นหารายการ<input id="jq" type="search" placeholder="เลขที่เอกสาร / ชื่อบัญชี / ลูกหนี้-เจ้าหนี้ / รายละเอียด / จำนวนเงิน" value="${esc(f.q)}"></label>
+      <label class="field">ตั้งแต่วันที่<input id="jfrom" type="date" value="${esc(f.from)}"></label>
+      <label class="field">ถึงวันที่<input id="jto" type="date" value="${esc(f.to)}"></label>
+      <button class="btn ghost" data-act="jclear">ล้างตัวกรอง</button></div></div>
+    <div class="print-head"><h2>${esc(S.company)}</h2><div>${esc(J.name)}</div></div>
+    <div class="card" id="jlist"><p class="muted">กำลังโหลด...</p></div>`;
+  await loadJournal(key);
+  if (stale(token)) return;
+  if (S.openNew === key) { S.openNew = null; openEntryForm(key); }
+};
+
+async function loadJournal(key) {
+  const f = S.jf[key], seq = ++jSeq;
+  const qs = new URLSearchParams({ journal: key });
+  if (f.q.trim()) qs.set('q', f.q.trim());
+  if (f.from) qs.set('from', f.from);
+  if (f.to) qs.set('to', f.to);
+  let data;
+  try { data = await api('GET', '/api/entries?' + qs); }
+  catch (e) { if (seq === jSeq && $('#jlist')) $('#jlist').innerHTML = `<div class="banner bad">${esc(e.message)}</div>`; return; }
+  if (seq !== jSeq || !$('#jlist')) return;
+  const filtered = f.q.trim() || f.from || f.to;
+  if (!data.entries.length) {
+    $('#jlist').innerHTML = `<div class="empty">${filtered ? 'ไม่พบรายการที่ตรงกับตัวกรอง' : 'ยังไม่มีรายการในสมุดรายวันนี้ — กด “+ เพิ่มรายการ” เพื่อเริ่มบันทึก'}</div>`;
+    return;
+  }
+  const rows = data.entries.map(e => {
+    const n = e.lines.length + (e.description ? 1 : 0);
+    const body = e.lines.map((l, i) => `<tr class="${i === 0 ? 'first' : ''}">
+      ${i === 0 ? `<td rowspan="${n}" class="nowrap">${thDate(e.date)}</td><td rowspan="${n}"><b>${esc(e.doc_no)}</b></td>` : ''}
+      <td class="${l.credit > 0 ? 'indent' : ''}">${esc(l.account_code)} ${esc(l.account_name)}${l.description ? `<span class="sub">${esc(l.description)}</span>` : ''}</td>
+      <td>${esc(l.party || '')}</td><td class="num">${blank(l.debit)}</td><td class="num">${blank(l.credit)}</td>
+      ${i === 0 ? `<td rowspan="${n}" class="acts no-print"><button class="btn sm ghost" data-act="editEntry" data-id="${e.id}" data-j="${key}">แก้ไข</button><button class="btn sm danger" data-act="delEntry" data-id="${e.id}" data-j="${key}">ลบ</button></td>` : ''}</tr>`).join('');
+    return body + (e.description ? `<tr class="desc-row"><td colspan="4">( ${esc(e.description)} )</td></tr>` : '');
+  }).join('');
+  $('#jlist').innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>วันที่</th><th>เลขที่เอกสาร</th><th>ชื่อบัญชีและรายละเอียด</th><th>ลูกหนี้/เจ้าหนี้</th><th class="num">เดบิต</th><th class="num">เครดิต</th><th class="no-print">จัดการ</th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr><td colspan="4">รวม ${data.entries.length} รายการ</td><td class="num">${money(data.total_debit)}</td><td class="num">${money(data.total_credit)}</td><td class="no-print"></td></tr></tfoot></table></div>`;
+}
+
+function accountOptions(selected) {
+  let h = '<option value="">— เลือกบัญชี —</option>';
+  for (const t of TYPE_ORDER) {
+    const list = S.accounts.filter(a => a.type === t);
+    if (list.length) h += `<optgroup label="${TYPE_NAME[t]}">${list.map(a => `<option value="${esc(a.code)}" ${a.code === selected ? 'selected' : ''}>${esc(a.code)} ${esc(a.name)}</option>`).join('')}</optgroup>`;
+  }
+  return h;
+}
+
+function lineHtml(l = {}) {
+  return `<div class="line">
+    <div class="l-acc"><span class="mlabel">ชื่อบัญชี</span><select class="l-acc-sel">${accountOptions(l.account_code)}</select></div>
+    <div class="l-party off"><span class="mlabel">ชื่อลูกหนี้/เจ้าหนี้</span><input class="l-party-in" autocomplete="off" value="${esc(l.party || '')}"></div>
+    <div class="l-desc"><span class="mlabel">รายละเอียด</span><input class="l-desc-in" placeholder="รายละเอียด (ถ้ามี)" value="${esc(l.description || '')}"></div>
+    <div><span class="mlabel">เดบิต</span><input class="amt l-dr" inputmode="decimal" placeholder="0.00" value="${l.debit ? bahtInput(l.debit) : ''}"></div>
+    <div><span class="mlabel">เครดิต</span><input class="amt l-cr" inputmode="decimal" placeholder="0.00" value="${l.credit ? bahtInput(l.credit) : ''}"></div>
+    <button type="button" class="del" data-act="delLine" aria-label="ลบบรรทัดนี้" title="ลบบรรทัดนี้">✕</button></div>`;
+}
+
+function refreshLine(line) {
+  const acc = accByCode($('.l-acc-sel', line).value);
+  const wrap = $('.l-party', line), inp = $('.l-party-in', line);
+  if (acc && acc.control) {
+    wrap.classList.remove('off'); inp.disabled = false;
+    inp.placeholder = `ชื่อ${kindName(acc.control)} (จำเป็น)`;
+    inp.setAttribute('list', 'dl_' + acc.control);
+  } else {
+    wrap.classList.add('off'); inp.disabled = true; inp.value = ''; inp.placeholder = '—'; inp.removeAttribute('list');
+  }
+}
+
+async function openEntryForm(key, entry) {
+  const J = JOURNALS[key];
+  let parties = { AR: [], AP: [] }, docNo = entry ? entry.doc_no : '';
+  try {
+    const [ar, ap] = await Promise.all([api('GET', '/api/parties?kind=AR'), api('GET', '/api/parties?kind=AP')]);
+    parties = { AR: ar.parties, AP: ap.parties };
+    if (!entry) docNo = (await api('GET', '/api/next-doc?journal=' + key)).doc_no;
+  } catch (e) { toast(e.message, 'err'); return; }
+  const requestId = entry ? null : uuid();
+  let initial;
+  if (entry) initial = entry.lines;
+  else initial = J.defaults.map(([code]) => ({ account_code: accByCode(code) ? code : '' }));
+  const modal = openModal(`
+    <div class="modal-h"><h3>${entry ? 'แก้ไขรายการ' : 'เพิ่มรายการ'} — ${esc(J.name)}</h3><button type="button" class="x-btn" data-act="closeModal" aria-label="ปิด">×</button></div>
+    <form id="entryForm" novalidate><div class="modal-b">
+      <div class="form-grid">
+        <label class="field">วันที่ (เลือกจากปฏิทิน)<input type="date" id="fDate" required value="${esc(entry ? entry.date : todayISO())}"><span class="hint" id="fDateTh"></span></label>
+        <label class="field">เลขที่เอกสาร<input id="fDoc" maxlength="30" required value="${esc(docNo)}"></label>
+        <label class="field">คำอธิบายรายการ<input id="fDesc" maxlength="300" placeholder="เช่น ซื้อแป้งสาลีจากบริษัท ก." value="${esc(entry ? entry.description : '')}"></label>
+      </div>
+      <div class="lines-head"><span>ชื่อบัญชี</span><span>ลูกหนี้/เจ้าหนี้</span><span>รายละเอียด</span><span class="r">เดบิต</span><span class="r">เครดิต</span><span></span></div>
+      <div id="lines">${initial.map(lineHtml).join('')}</div>
+      <div class="totals"><span class="lbl">รวม</span><span class="hide-m"></span><span class="hide-m"></span><span class="t" id="tDr">0.00</span><span class="t" id="tCr">0.00</span><span class="hide-m"></span></div>
+      <div style="margin-top:10px"><button type="button" class="btn ghost sm" data-act="addLine">+ เพิ่มบรรทัด</button></div>
+      <div id="balBox" class="banner warn"></div>
+      <div id="formErr" class="banner bad hidden"></div>
+      <datalist id="dl_AR">${parties.AR.map(p => `<option value="${esc(p)}">`).join('')}</datalist>
+      <datalist id="dl_AP">${parties.AP.map(p => `<option value="${esc(p)}">`).join('')}</datalist>
+    </div>
+    <div class="modal-f"><button type="button" class="btn ghost" data-act="closeModal">ยกเลิก</button><button type="submit" class="btn" id="saveBtn">บันทึกข้อมูล</button></div></form>`);
+  const form = $('#entryForm', modal), linesEl = $('#lines', modal);
+  $$('.line', linesEl).forEach(refreshLine);
+  const dateTh = () => { const v = $('#fDate', modal).value; $('#fDateTh', modal).textContent = v ? 'พ.ศ. ' + thDateLong(v) : 'กรุณาเลือกวันที่'; };
+  dateTh();
+  let saving = false;
+
+  function recompute() {
+    let td = 0, tc = 0, bad = false;
+    $$('.line', linesEl).forEach(ln => {
+      const d = toSatang($('.l-dr', ln).value), c = toSatang($('.l-cr', ln).value);
+      if (Number.isNaN(d) || Number.isNaN(c)) bad = true; else { td += d; tc += c; }
+    });
+    $('#tDr', modal).textContent = money(td); $('#tCr', modal).textContent = money(tc);
+    const box = $('#balBox', modal);
+    let ok = false;
+    if (bad) { box.className = 'banner bad'; box.textContent = 'จำนวนเงินไม่ถูกต้อง (ใส่ตัวเลข ทศนิยมไม่เกิน 2 ตำแหน่ง)'; }
+    else if (td === 0 && tc === 0) { box.className = 'banner warn'; box.textContent = 'กรอกยอดเดบิตและเครดิตของแต่ละบัญชี — ยอดสองฝั่งต้องเท่ากันจึงจะบันทึกได้'; }
+    else if (td !== tc) { box.className = 'banner bad'; box.textContent = `ยอดเดบิตไม่เท่ากับเครดิต (ผลต่าง ${money(Math.abs(td - tc))} บาท) — ยังบันทึกไม่ได้`; }
+    else { box.className = 'banner ok'; box.textContent = `✓ ยอดเดบิตเท่ากับเครดิต ${money(td)} บาท พร้อมบันทึก`; ok = true; }
+    $('#saveBtn', modal).disabled = !ok || saving;
+  }
+
+  form.addEventListener('change', ev => {
+    if (ev.target.classList.contains('l-acc-sel')) refreshLine(ev.target.closest('.line'));
+    if (ev.target.id === 'fDate') dateTh();
+    recompute();
+  });
+  form.addEventListener('input', ev => {
+    const el = ev.target;
+    if (el.id === 'fDate') dateTh();
+    if (el.classList.contains('l-dr') || el.classList.contains('l-cr')) {
+      const line = el.closest('.line'), isDr = el.classList.contains('l-dr');
+      el.dataset.auto = '';
+      const opp = $(isDr ? '.l-cr' : '.l-dr', line);
+      if (el.value.trim() !== '') { opp.value = ''; opp.dataset.auto = ''; }
+      const all = $$('.line', linesEl);
+      if (all.length === 2 && el.value.trim() !== '') {
+        const other = all.find(x => x !== line), tgt = $(isDr ? '.l-cr' : '.l-dr', other), oOpp = $(isDr ? '.l-dr' : '.l-cr', other);
+        if ((tgt.value.trim() === '' || tgt.dataset.auto === '1') && (oOpp.value.trim() === '' || oOpp.dataset.auto === '1')) {
+          tgt.value = el.value; tgt.dataset.auto = '1'; oOpp.value = ''; oOpp.dataset.auto = '';
+        }
+      }
+    }
+    recompute();
+  });
+  modal.addEventListener('click', ev => {
+    const a = ev.target.closest('[data-act]');
+    if (!a) return;
+    if (a.dataset.act === 'addLine') {
+      linesEl.insertAdjacentHTML('beforeend', lineHtml({}));
+      const ln = linesEl.lastElementChild; refreshLine(ln); $('.l-acc-sel', ln).focus(); recompute();
+    }
+    if (a.dataset.act === 'delLine') {
+      if ($$('.line', linesEl).length <= 2) { toast('ต้องมีอย่างน้อย 2 บรรทัด (เดบิตและเครดิต)', 'err'); return; }
+      a.closest('.line').remove(); recompute();
+    }
+  });
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (saving) return;
+    const err = $('#formErr', modal); err.classList.add('hidden');
+    const payload = {
+      journal: key, request_id: requestId, date: $('#fDate', modal).value, doc_no: $('#fDoc', modal).value.trim(),
+      description: $('#fDesc', modal).value.trim(),
+      lines: $$('.line', linesEl).map(ln => ({
+        account_code: $('.l-acc-sel', ln).value, party: $('.l-party-in', ln).value.trim(),
+        description: $('.l-desc-in', ln).value.trim(), debit: $('.l-dr', ln).value.trim(), credit: $('.l-cr', ln).value.trim(),
+      })),
+    };
+    saving = true; $('#saveBtn', modal).disabled = true;
+    try {
+      const res = entry ? await api('PUT', '/api/entries/' + entry.id, payload) : await api('POST', '/api/entries', payload);
+      closeModal();
+      toast(res.duplicate ? 'รายการนี้บันทึกไว้แล้ว (ไม่บันทึกซ้ำ)' : (entry ? 'แก้ไขรายการเรียบร้อย' : 'บันทึกรายการเรียบร้อย'), 'ok');
+      if (S.cur && S.cur.type === 'journal') loadJournal(S.cur.key);
+      else route();
+    } catch (e) {
+      err.textContent = e.message; err.classList.remove('hidden'); err.scrollIntoView({ block: 'nearest' });
+    } finally { saving = false; if ($('#saveBtn')) recompute(); }
+  });
+  recompute();
+  $('#fDoc', modal).focus();
+}
+
+ACTIONS.newEntry = el => {
+  const key = el.dataset.j;
+  if (S.cur && S.cur.type === 'journal' && S.cur.key === key) openEntryForm(key);
+  else { S.openNew = key; go('journal/' + key); }
+};
+ACTIONS.newEntryLink = (el, ev) => { ev.preventDefault(); ACTIONS.newEntry(el); };
+ACTIONS.editEntry = async el => {
+  try { const { entry } = await api('GET', '/api/entries/' + el.dataset.id); openEntryForm(el.dataset.j, entry); }
+  catch (e) { toast(e.message, 'err'); loadJournal(el.dataset.j); }
+};
+ACTIONS.delEntry = async el => {
+  let entry;
+  try { entry = (await api('GET', '/api/entries/' + el.dataset.id)).entry; } catch (e) { toast(e.message, 'err'); return; }
+  const ok = await confirmDialog({
+    title: 'ลบรายการนี้?', danger: true, ok: 'ลบรายการ',
+    body: `<p>เลขที่ <b>${esc(entry.doc_no)}</b> วันที่ ${thDate(entry.date)} จำนวน <b>${money(entry.total_debit)}</b> บาท</p><p class="muted">เมื่อลบแล้ว ยอดในบัญชีแยกประเภท บัญชีลูกหนี้/เจ้าหนี้ และงบทดลองจะปรับตามให้อัตโนมัติ</p>`,
+  });
+  if (!ok) return;
+  try { await api('DELETE', '/api/entries/' + el.dataset.id); toast('ลบรายการแล้ว', 'ok'); loadJournal(el.dataset.j); }
+  catch (e) { toast(e.message, 'err'); loadJournal(el.dataset.j); }
+};
+ACTIONS.jclear = () => { if (S.cur) { S.jf[S.cur.key] = { q: '', from: '', to: '' }; ['jq', 'jfrom', 'jto'].forEach(id => { $('#' + id).value = ''; }); loadJournal(S.cur.key); } };
+ACTIONS.gotoDoc = el => { S.jf[el.dataset.j] = { q: el.dataset.q, from: '', to: '' }; go('journal/' + el.dataset.j); };
+ACTIONS.closeModal = closeModal;
+
+/* ---------- บัญชีแยกประเภท ---------- */
+function ledgerTabs(kind) {
+  return `<div class="tabs no-print"><a href="#/ledger/general" class="${kind === 'general' ? 'active' : ''}">บัญชีแยกประเภททั่วไป</a><a href="#/ledger/ar" class="${kind === 'ar' ? 'active' : ''}">ลูกหนี้การค้ารายตัว</a><a href="#/ledger/ap" class="${kind === 'ap' ? 'active' : ''}">เจ้าหนี้การค้ารายตัว</a></div>`;
+}
+const balCell = (n, hasSide) => (hasSide ? `<td class="num">${money(Math.abs(n))}</td>` : `<td class="num ${n < 0 ? 'neg' : ''}">${money(n)}</td>`);
+const docLink = (journal, name, doc) => `<button class="linkbtn" data-act="gotoDoc" data-j="${journal}" data-q="${esc(doc)}" title="ไปที่ ${esc(name)}">${esc(doc)}</button>`;
+function dateFilters() {
+  return `<div class="card no-print"><div class="filters">
+    <label class="field">ดูรายการตั้งแต่วันที่<input id="lfrom" type="date" value="${esc(S.lf.from)}"></label>
+    <label class="field">ถึงวันที่<input id="lto" type="date" value="${esc(S.lf.to)}"></label>
+    <button class="btn ghost" data-act="lclear">ล้างช่วงวันที่</button>
+    <span class="hint">ถ้าเลือกช่วงวันที่ จะแสดง “ยอดยกมา” ก่อนวันเริ่มต้นให้อัตโนมัติ</span></div></div>`;
+}
+ACTIONS.lclear = () => { S.lf.from = S.lf.to = ''; route(); };
+
+PAGES.ledger = async ([kind = 'general', id], token) => {
+  if (!['general', 'ar', 'ap'].includes(kind)) kind = 'general';
+  S.cur = { type: 'ledger', kind, id };
+  if (kind === 'general') return ledgerGeneral(id, token);
+  return ledgerSub(kind.toUpperCase(), id, token);
+};
+
+function ledgerTable(d, extraCols) {
+  // extraCols: 'party' | 'account'
+  const head = extraCols === 'party' ? '<th>ลูกหนี้/เจ้าหนี้</th>' : '<th>บัญชี</th>';
+  const open = (S.lf.from || d.opening) ? `<tr><td colspan="${4 + 1}"><i>ยอดยกมา${S.lf.from ? ' ณ ' + thDate(S.lf.from) : ''}</i></td><td class="num"></td><td class="num"></td>${balCell(d.opening, !!d.account)}<td>${d.account ? sideText(d.opening) : ''}</td></tr>` : '';
+  const rows = d.rows.map(r => `<tr><td class="nowrap">${thDate(r.date)}</td><td>${esc(r.journal_name)}</td><td>${docLink(r.journal, r.journal_name, r.doc_no)}</td><td>${esc(r.description)}</td>
+    <td>${esc(extraCols === 'party' ? (r.party || '') : (r.account_name || ''))}</td><td class="num">${blank(r.debit)}</td><td class="num">${blank(r.credit)}</td>${balCell(r.balance, !!d.account)}<td>${d.account ? sideText(r.balance) : ''}</td></tr>`).join('');
+  return `<div class="tbl-wrap"><table class="tbl" style="min-width:820px"><thead><tr><th>วันที่</th><th>สมุดรายวัน</th><th>เลขที่เอกสาร</th><th>รายละเอียด</th>${head}<th class="num">เดบิต</th><th class="num">เครดิต</th><th class="num">คงเหลือ</th><th>${d.account ? 'ด/ค' : ''}</th></tr></thead>
+    <tbody>${open}${rows || `<tr><td colspan="9" class="empty">ไม่มีรายการในช่วงที่เลือก</td></tr>`}</tbody>
+    <tfoot><tr><td colspan="5">รวมรายการในช่วงที่เลือก / ยอดคงเหลือสิ้นสุด</td><td class="num">${money(d.total_debit)}</td><td class="num">${money(d.total_credit)}</td>${balCell(d.closing, !!d.account)}<td>${d.account ? sideText(d.closing) : ''}</td></tr></tfoot></table></div>`;
+}
+
+async function ledgerGeneral(code, token) {
+  const qs = S.lf.to ? '?to=' + S.lf.to : '';
+  const sum = await api('GET', '/api/ledger/summary' + qs);
+  if (stale(token)) return;
+  const q = S.lf.q.trim().toLowerCase();
+  const list = sum.accounts.filter(a => (!S.lf.onlyActive || a.count > 0) && (!q || (a.code + ' ' + a.name).toLowerCase().includes(q)));
+  main.innerHTML = `
+    <div class="page-head"><div><h1>บัญชีแยกประเภททั่วไป</h1><p>ผ่านรายการจากสมุดรายวันทั้ง 5 เล่มอัตโนมัติ — เลือกบัญชีเพื่อดูรายการและยอดคงเหลือ</p></div></div>
+    ${ledgerTabs('general')}${dateFilters()}
+    <div class="card"><div class="filters no-print" style="margin-bottom:12px">
+      <label class="field grow">ค้นหาบัญชี<input id="lq" type="search" placeholder="รหัสหรือชื่อบัญชี" value="${esc(S.lf.q)}"></label>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px;min-width:0"><input type="checkbox" id="lactive" style="width:auto;min-height:0" ${S.lf.onlyActive ? 'checked' : ''}>แสดงเฉพาะบัญชีที่มีรายการ</label></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>รหัส</th><th>ชื่อบัญชี</th><th>หมวด</th><th class="num">เดบิตรวม</th><th class="num">เครดิตรวม</th><th class="num">คงเหลือ</th><th>ด/ค</th></tr></thead><tbody>
+      ${list.map(a => `<tr class="clickable ${a.code === code ? 'sel' : ''}" data-act="selAcc" data-code="${esc(a.code)}"><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td><span class="tag">${esc(a.type_name)}</span></td><td class="num">${blank(a.debit)}</td><td class="num">${blank(a.credit)}</td><td class="num">${a.count ? money(Math.abs(a.balance)) : ''}</td><td>${sideText(a.balance)}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">ยังไม่มีบัญชีที่มีรายการ — บันทึกรายการในสมุดรายวันก่อน</td></tr>'}
+      </tbody></table></div></div>
+    <div id="ledgerDetail"></div>`;
+  if (code) await ledgerDetail(code, token);
+}
+
+async function ledgerDetail(code, token) {
+  const qs = new URLSearchParams({ account: code });
+  if (S.lf.from) qs.set('from', S.lf.from);
+  if (S.lf.to) qs.set('to', S.lf.to);
+  const d = await api('GET', '/api/ledger?' + qs);
+  if (stale(token)) return;
+  $('#ledgerDetail').innerHTML = `<div class="card"><div class="page-head" style="margin-bottom:10px"><div><h2 style="margin:0">บัญชี ${esc(d.account.code)} ${esc(d.account.name)}</h2><span class="hint">หมวด${esc(d.account.type_name)} · ด้านปกติ${d.account.normal === 'D' ? 'เดบิต' : 'เครดิต'}${d.account.control ? ' · บัญชีคุมยอด' + kindName(d.account.control) : ''}</span></div>
+    <div class="actions no-print"><select id="ledgerPick" style="min-width:220px">${accountOptions(code)}</select></div></div>
+    <div class="print-head"><h2>${esc(S.company)}</h2><div>บัญชีแยกประเภท ${esc(d.account.code)} ${esc(d.account.name)}</div></div>
+    ${ledgerTable(d, 'party')}</div>`;
+  if (S.scrollTo) { S.scrollTo = false; $('#ledgerDetail').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+ACTIONS.selAcc = el => { S.scrollTo = true; go('ledger/general/' + el.dataset.code); };
+
+async function ledgerSub(kind, pid, token) {
+  const kn = kindName(kind);
+  const qs = S.lf.to ? `&to=${S.lf.to}` : '';
+  const sum = await api('GET', `/api/subledger/summary?kind=${kind}${qs}`);
+  if (stale(token)) return;
+  const ctrl = sum.control_accounts.map(c => `${esc(c.code)} ${esc(c.name)}`).join(', ') || '—';
+  main.innerHTML = `
+    <div class="page-head"><div><h1>บัญชี${kn}การค้ารายตัว</h1><p>แยกยอด${kn}เป็นรายบุคคล — สร้างรายชื่ออัตโนมัติเมื่อบันทึกรายการที่มีบัญชีคุมยอด${kn}การค้า</p></div></div>
+    ${ledgerTabs(kind.toLowerCase())}${dateFilters()}
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>ชื่อ${kn}</th><th class="num">จำนวนรายการ</th><th class="num">เดบิตรวม</th><th class="num">เครดิตรวม</th><th class="num">ยอดคงเหลือ</th></tr></thead><tbody>
+      ${sum.parties.map(p => `<tr class="clickable ${String(p.id) === String(pid) ? 'sel' : ''}" data-act="selParty" data-kind="${kind.toLowerCase()}" data-id="${p.id}"><td>${esc(p.name)}</td><td class="num">${p.count}</td><td class="num">${blank(p.debit)}</td><td class="num">${blank(p.credit)}</td><td class="num ${p.balance < 0 ? 'neg' : ''}">${money(p.balance)}</td></tr>`).join('') || `<tr><td colspan="5" class="empty">ยังไม่มี${kn} — เมื่อบันทึกรายการที่มีบัญชี ${kind === 'AR' ? 'ลูกหนี้การค้า (เช่น สมุดรายวันขาย)' : 'เจ้าหนี้การค้า (เช่น สมุดรายวันซื้อ)'} จะแสดงที่นี่อัตโนมัติ</td></tr>`}
+      </tbody><tfoot><tr><td colspan="4">รวมยอด${kn}รายตัว</td><td class="num">${money(sum.total)}</td></tr></tfoot></table></div>
+      <div class="banner ${sum.matches ? 'ok' : 'bad'}">${sum.matches ? `✓ ยอดรวม${kn}รายตัว (${money(sum.total)}) ตรงกับบัญชีคุมยอด ${ctrl}` : `⚠ ยอดรวม${kn}รายตัว (${money(sum.total)}) ไม่ตรงกับบัญชีคุมยอด ${ctrl} (${money(sum.control_balance)})`}</div></div>
+    <div id="subDetail"></div>`;
+  if (pid) {
+    const q = new URLSearchParams({ kind, party: pid });
+    if (S.lf.from) q.set('from', S.lf.from);
+    if (S.lf.to) q.set('to', S.lf.to);
+    const d = await api('GET', '/api/subledger?' + q);
+    if (stale(token)) return;
+    $('#subDetail').innerHTML = `<div class="card"><div class="page-head" style="margin-bottom:10px"><div><h2 style="margin:0">บัญชี${kn}: ${esc(d.party.name)}</h2><span class="hint">ยอดคงเหลือเป็นบวก = ${kn}ค้างอยู่ตามปกติ</span></div><div class="actions no-print"></div></div>
+      <div class="print-head"><h2>${esc(S.company)}</h2><div>บัญชี${kn}: ${esc(d.party.name)}</div></div>${ledgerTable({ ...d, account: null }, 'account')}</div>`;
+    if (S.scrollTo) { S.scrollTo = false; $('#subDetail').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+}
+ACTIONS.selParty = el => { S.scrollTo = true; go(`ledger/${el.dataset.kind}/${el.dataset.id}`); };
+
+/* ---------- งบทดลอง ---------- */
+PAGES.trial = async (_, token) => {
+  const t = S.trial;
+  const qs = new URLSearchParams();
+  if (t.asof) qs.set('asof', t.asof);
+  if (t.all) qs.set('all', '1');
+  const d = await api('GET', '/api/trial-balance?' + qs);
+  if (stale(token)) return;
+  const title = 'งบทดลอง ' + (t.asof ? 'ณ วันที่ ' + thDateLong(t.asof) : '(ทุกรายการ)');
+  main.innerHTML = `
+    <div class="page-head"><div><h1>งบทดลอง</h1><p>ดึงยอดจากบัญชีแยกประเภทอัตโนมัติ และตรวจสอบว่ายอดเดบิตเท่ากับเครดิต</p></div>
+      <div class="actions no-print"><a class="btn ghost" id="csvLink" href="/api/trial-balance.csv?${qs}" download>เปิดงบทดลอง (CSV) เพื่อคัดลอก</a></div></div>
+    <div class="card no-print"><div class="filters"><label class="field">แสดง ณ วันที่ (เว้นว่าง = ทุกรายการ)<input type="date" id="tAsof" value="${esc(t.asof)}"></label>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px;min-width:0"><input type="checkbox" id="tAll" style="width:auto;min-height:0" ${t.all ? 'checked' : ''}>แสดงทุกบัญชีในผังบัญชี</label></div></div>
+    ${d.balanced ? `<div class="banner ok">✓ ยอดเดบิตเท่ากับยอดเครดิต (${money(d.total_debit)} บาท) งบทดลองสมดุล</div>`
+      : `<div class="banner bad">⚠ แจ้งเตือน: ยอดเดบิต (${money(d.total_debit)}) ไม่เท่ากับเครดิต (${money(d.total_credit)}) ผลต่าง ${money(d.difference)} บาท — โปรดตรวจสอบรายการ${d.unbalanced_entries.length ? '<br>เอกสารที่เดบิต ≠ เครดิต: ' + d.unbalanced_entries.map(e => `${esc(e.journal_name)} ${esc(e.doc_no)} (เดบิต ${money(e.debit)} / เครดิต ${money(e.credit)})`).join(', ') : ''}</div>`}
+    <div class="card"><div class="print-head"><h2>${esc(S.company)}</h2><div><b>งบทดลอง</b></div><div>${t.asof ? 'ณ วันที่ ' + thDateLong(t.asof) : 'ทุกรายการ'}</div></div>
+      <div class="tbl-wrap"><table class="tbl" style="min-width:560px"><thead><tr><th>รหัสบัญชี</th><th>ชื่อบัญชี</th><th class="num">เดบิต</th><th class="num">เครดิต</th></tr></thead><tbody>
+      ${d.rows.map(r => `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td class="num">${blank(r.debit)}</td><td class="num">${blank(r.credit)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">ยังไม่มีรายการบัญชี — บันทึกรายการในสมุดรายวันก่อน</td></tr>'}
+      </tbody><tfoot><tr><td colspan="2">รวม</td><td class="num">${money(d.total_debit)}</td><td class="num">${money(d.total_credit)}</td></tr></tfoot></table></div>
+      <p class="hint" style="margin-top:8px">${esc(title)} · พิมพ์เมื่อ ${thDateLong(todayISO())}</p></div>`;
+};
+
+/* ---------- ผังบัญชี ---------- */
+PAGES.accounts = async (_, token) => {
+  const d = await api('GET', '/api/accounts');
+  if (stale(token)) return;
+  S.accounts = d.accounts;
+  main.innerHTML = `
+    <div class="page-head"><div><h1>ผังบัญชี</h1><p>ผังบัญชีเริ่มต้นสำหรับกิจการขายสินค้า — เพิ่ม/แก้ไขได้ (บัญชีที่มีรายการแล้วแก้ได้เฉพาะชื่อ และลบไม่ได้)</p></div>
+      <div class="actions"><button class="btn" data-act="newAcc">+ เพิ่มบัญชี</button></div></div>
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>รหัส</th><th>ชื่อบัญชี</th><th>หมวด</th><th>ด้านปกติ</th><th>ลักษณะพิเศษ</th><th class="num">รายการ</th><th>จัดการ</th></tr></thead><tbody>
+    ${d.accounts.map(a => `<tr><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td><span class="tag">${esc(a.type_name)}</span></td><td>${a.normal === 'D' ? 'เดบิต' : 'เครดิต'}</td>
+      <td>${a.control ? `บัญชีคุมยอด${kindName(a.control)}` : ''}${a.is_cash ? 'เงินสด/ธนาคาร' : ''}</td><td class="num">${a.lines}</td>
+      <td class="acts"><button class="btn sm ghost" data-act="editAcc" data-code="${esc(a.code)}">แก้ไข</button><button class="btn sm danger" data-act="delAcc" data-code="${esc(a.code)}" ${a.lines ? 'disabled title="มีรายการบัญชีแล้ว"' : ''}>ลบ</button></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+};
+
+function accountForm(acc) {
+  const locked = acc && acc.lines > 0;
+  const modal = openModal(`<div class="modal-h"><h3>${acc ? 'แก้ไขบัญชี' : 'เพิ่มบัญชีใหม่'}</h3><button type="button" class="x-btn" data-act="closeModal">×</button></div>
+    <form id="accForm" novalidate><div class="modal-b"><div class="form-grid2">
+      <label class="field">รหัสบัญชี (ตัวเลข 2-10 หลัก)<input id="aCode" maxlength="10" ${acc ? 'disabled' : ''} value="${esc(acc ? acc.code : '')}"></label>
+      <label class="field">ชื่อบัญชี<input id="aName" maxlength="100" value="${esc(acc ? acc.name : '')}"></label>
+      <label class="field">หมวดบัญชี<select id="aType" ${locked ? 'disabled' : ''}>${TYPE_ORDER.map(t => `<option value="${t}" ${acc && acc.type === t ? 'selected' : ''}>${TYPE_NAME[t]}</option>`).join('')}</select></label>
+      <label class="field">ด้านปกติ<select id="aNormal" ${locked ? 'disabled' : ''}><option value="D">เดบิต</option><option value="C">เครดิต</option></select></label>
+      <label class="field">บัญชีคุมยอด<select id="aControl" ${locked ? 'disabled' : ''}><option value="">ไม่ใช่</option><option value="AR">คุมยอดลูกหนี้การค้า</option><option value="AP">คุมยอดเจ้าหนี้การค้า</option></select></label>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="aCash" style="width:auto;min-height:0" ${locked ? 'disabled' : ''} ${acc && acc.is_cash ? 'checked' : ''}>เป็นบัญชีเงินสด/ธนาคาร</label>
+    </div>${locked ? '<p class="hint">บัญชีนี้มีรายการบัญชีแล้ว จึงแก้ไขได้เฉพาะชื่อ</p>' : ''}<div id="accErr" class="banner bad hidden"></div></div>
+    <div class="modal-f"><button type="button" class="btn ghost" data-act="closeModal">ยกเลิก</button><button type="submit" class="btn">บันทึก</button></div></form>`, true);
+  const typeEl = $('#aType', modal), normEl = $('#aNormal', modal);
+  normEl.value = acc ? acc.normal : 'D'; $('#aControl', modal).value = acc && acc.control ? acc.control : '';
+  typeEl.addEventListener('change', () => { if (!acc) normEl.value = ['asset', 'expense'].includes(typeEl.value) ? 'D' : 'C'; });
+  $('#accForm', modal).addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const body = { code: $('#aCode', modal).value.trim(), name: $('#aName', modal).value, type: typeEl.value, normal: normEl.value, control: $('#aControl', modal).value, is_cash: $('#aCash', modal).checked };
+    try {
+      if (acc) await api('PUT', '/api/accounts/' + encodeURIComponent(acc.code), body); else await api('POST', '/api/accounts', body);
+      closeModal(); toast('บันทึกบัญชีเรียบร้อย', 'ok'); route();
+    } catch (e) { const er = $('#accErr'); er.textContent = e.message; er.classList.remove('hidden'); }
+  });
+  (acc ? $('#aName', modal) : $('#aCode', modal)).focus();
+}
+ACTIONS.newAcc = () => accountForm(null);
+ACTIONS.editAcc = el => accountForm(accByCode(el.dataset.code));
+ACTIONS.delAcc = async el => {
+  const a = accByCode(el.dataset.code);
+  if (!await confirmDialog({ title: 'ลบบัญชี?', danger: true, ok: 'ลบบัญชี', body: `<p>ลบบัญชี <b>${esc(a.code)} ${esc(a.name)}</b> ออกจากผังบัญชี</p>` })) return;
+  try { await api('DELETE', '/api/accounts/' + encodeURIComponent(a.code)); toast('ลบบัญชีแล้ว', 'ok'); route(); } catch (e) { toast(e.message, 'err'); }
+};
+
+/* ---------- สำรอง/ส่งออก ---------- */
+const fmtSize = n => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
+const KIND_LABEL = { manual: 'สำรองด้วยมือ', auto: 'สำรองอัตโนมัติ', before: 'สำรองก่อนกู้คืน/ล้างข้อมูล' };
+
+PAGES.backup = async (_, token) => {
+  const [bk, dash] = await Promise.all([api('GET', '/api/backups'), api('GET', '/api/dashboard')]);
+  if (stale(token)) return;
+  main.innerHTML = `
+    <div class="page-head"><div><h1>สำรองและส่งออกข้อมูล</h1><p>ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้ ปิดเว็บแล้วกลับมาใช้ต่อได้ แต่ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องข้อมูลจะหาย จึงควรคัดลอกไฟล์สำรองเก็บไว้เป็นระยะ</p></div></div>
+    <div class="card"><h2>ข้อมูลกิจการ</h2><div class="filters"><label class="field grow">ชื่อกิจการ (แสดงบนเมนูและหัวรายงานที่พิมพ์)<input id="company" maxlength="120" value="${esc(S.company)}"></label><button class="btn" data-act="saveCompany">บันทึกชื่อ</button></div></div>
+    <div class="card"><h2>ส่งออก / สำรองข้อมูล</h2>
+      <p class="muted" style="margin-top:0">ปัจจุบันมี ${dash.total_entries} รายการบัญชี</p>
+      <div class="actions"><a class="btn" href="/api/export.json" download>เปิดไฟล์สำรอง (.json) เพื่อคัดลอก</a><button class="btn ghost" data-act="makeBackup">สร้างไฟล์สำรองในเบราว์เซอร์</button></div>
+      <p class="hint">คัดลอกข้อความ .json ไปวางในไฟล์ข้อความแล้วบันทึกชื่อลงท้าย .json จากนั้นกู้คืนได้จากช่อง “เลือกไฟล์” ด้านล่าง</p></div>
+    <div class="card"><h2>ไฟล์สำรองในเบราว์เซอร์นี้ (เก็บล่าสุดไม่เกิน 8 ไฟล์)</h2>
+      ${bk.backups.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>ชื่อไฟล์</th><th>ชนิด</th><th>เวลา</th><th class="num">ขนาด</th><th>จัดการ</th></tr></thead><tbody>
+      ${bk.backups.map(b => `<tr><td>${esc(b.name)}</td><td>${esc(KIND_LABEL[b.kind] || b.kind)}</td><td>${thDateTime(b.modified)}</td><td class="num">${fmtSize(b.size)}</td>
+        <td class="acts"><a class="btn sm ghost" href="/api/backups/${encodeURIComponent(b.name)}">คัดลอก</a><button class="btn sm ghost" data-act="restoreBackup" data-name="${esc(b.name)}">กู้คืน</button><button class="btn sm danger" data-act="delBackup" data-name="${esc(b.name)}">ลบ</button></td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="empty">ยังไม่มีไฟล์สำรองบนเซิร์ฟเวอร์</div>'}</div>
+    <div class="card"><h2>กู้คืนจากไฟล์สำรอง (.json)</h2>
+      <div class="filters"><label class="field grow">เลือกไฟล์ที่ดาวน์โหลดไว้<input type="file" id="restoreFile" accept=".json,application/json"></label><button class="btn" data-act="restoreFile">กู้คืนข้อมูล</button></div>
+      <p class="hint">การกู้คืนจะแทนที่ข้อมูลปัจจุบันทั้งหมด (ระบบสำรองข้อมูลปัจจุบันให้อัตโนมัติก่อน) และตรวจสอบว่าทุกรายการเดบิตเท่ากับเครดิต</p></div>
+    <div class="card"><h2>โหลดรายการตามโจทย์ (ซันนี่ เดือนพฤศจิกายน 2569)</h2>
+      <p class="muted" style="margin-top:0">ลงรายการค้าทั้ง 15 รายการตามโจทย์ลงสมุดรายวัน พร้อมผังบัญชีที่มีบัญชีสินค้าส่งคืน/สินค้ารับคืน/ส่วนลดรับ/ส่วนลดจ่าย — ข้อมูลปัจจุบันจะถูกแทนที่ (ระบบสำรองข้อมูลปัจจุบันไว้ให้ก่อน)</p>
+      <button class="btn" data-act="loadSeed">โหลดรายการตามโจทย์</button></div>
+    <div class="card" style="border-color:#f0b4b4"><h2 style="color:var(--bad)">ล้างข้อมูลรายการบัญชีทั้งหมด</h2>
+      <p class="muted" style="margin-top:0">ลบรายการในสมุดรายวันทั้งหมดเพื่อเริ่มต้นใหม่ (ผังบัญชีคงอยู่) — ระบบสำรองข้อมูลก่อนล้างให้อัตโนมัติ</p><button class="btn danger" data-act="resetAll">ล้างข้อมูลรายการทั้งหมด</button></div>`;
+};
+ACTIONS.saveCompany = async () => {
+  try { const s = await api('PUT', '/api/settings', { company_name: $('#company').value }); S.company = s.company_name; $('#brandCompany').textContent = S.company; toast('บันทึกชื่อกิจการแล้ว', 'ok'); }
+  catch (e) { toast(e.message, 'err'); }
+};
+ACTIONS.makeBackup = async () => { try { const r = await api('POST', '/api/backups'); toast('สร้างไฟล์สำรอง ' + r.name + ' แล้ว', 'ok'); route(); } catch (e) { toast(e.message, 'err'); } };
+ACTIONS.delBackup = async el => {
+  if (!await confirmDialog({ title: 'ลบไฟล์สำรอง?', danger: true, ok: 'ลบไฟล์', body: `<p>${esc(el.dataset.name)}</p>` })) return;
+  try { await api('DELETE', '/api/backups/' + encodeURIComponent(el.dataset.name)); toast('ลบไฟล์สำรองแล้ว', 'ok'); route(); } catch (e) { toast(e.message, 'err'); }
+};
+ACTIONS.restoreBackup = async el => {
+  if (!await confirmDialog({ title: 'กู้คืนจากไฟล์สำรองนี้?', danger: true, ok: 'กู้คืน', body: `<p>${esc(el.dataset.name)}</p><p class="muted">ข้อมูลปัจจุบันจะถูกแทนที่ (ระบบสำรองข้อมูลปัจจุบันไว้ให้ก่อน)</p>` })) return;
+  try { await api('POST', `/api/backups/${encodeURIComponent(el.dataset.name)}/restore`); await Promise.all([loadAccounts(), loadSettings()]); toast('กู้คืนข้อมูลเรียบร้อย', 'ok'); route(); } catch (e) { toast(e.message, 'err'); }
+};
+ACTIONS.restoreFile = async () => {
+  const f = $('#restoreFile').files[0];
+  if (!f) { toast('กรุณาเลือกไฟล์ .json ก่อน', 'err'); return; }
+  let payload;
+  try { payload = JSON.parse(await f.text()); } catch (e) { toast('อ่านไฟล์ไม่ได้ — ไม่ใช่ไฟล์ .json ที่ถูกต้อง', 'err'); return; }
+  if (!await confirmDialog({ title: 'กู้คืนข้อมูลจากไฟล์?', danger: true, ok: 'กู้คืน', body: `<p>${esc(f.name)}</p><p class="muted">ข้อมูลปัจจุบันจะถูกแทนที่ทั้งหมด (ระบบสำรองข้อมูลปัจจุบันไว้ให้ก่อน)</p>` })) return;
+  try { const r = await api('POST', '/api/import', payload); await Promise.all([loadAccounts(), loadSettings()]); toast(`กู้คืนสำเร็จ ${r.entries} รายการ`, 'ok'); route(); } catch (e) { toast(e.message, 'err'); }
+};
+ACTIONS.loadSeed = async () => {
+  if (!await confirmDialog({ title: 'โหลดรายการตามโจทย์?', danger: true, ok: 'โหลดรายการ', body: '<p>ข้อมูลปัจจุบันจะถูกแทนที่ด้วยรายการค้า 15 รายการของร้านซันนี่ (ระบบสำรองข้อมูลปัจจุบันไว้ให้ก่อน)</p>' })) return;
+  try {
+    const seed = window.__SEED || await (await fetch('/seed-sunny.json')).json();
+    const r = await api('POST', '/api/import', seed);
+    await Promise.all([loadAccounts(), loadSettings()]);
+    toast(`ลงรายการตามโจทย์แล้ว ${r.entries} รายการ`, 'ok'); go('trial');
+  } catch (e) { toast(e.message, 'err'); }
+};
+ACTIONS.resetAll = async () => {
+  const v = await confirmDialog({ title: 'ล้างข้อมูลรายการทั้งหมด?', danger: true, ok: 'ล้างข้อมูล', body: '<p>รายการในสมุดรายวัน บัญชีแยกประเภท และงบทดลองจะว่างเปล่า</p>', input: 'พิมพ์คำว่า ล้างข้อมูล เพื่อยืนยัน' });
+  if (v === null) return;
+  try { await api('POST', '/api/reset', { confirm: v.trim() }); toast('ล้างข้อมูลแล้ว (มีไฟล์สำรองก่อนล้างไว้ให้)', 'ok'); route(); } catch (e) { toast(e.message, 'err'); }
+};
+
+/* ---------- ตัวจัดการเหตุการณ์ร่วม ---------- */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]');
+  if (!el || el.closest('#modalRoot') && ['addLine', 'delLine'].includes(el.dataset.act)) return;
+  const fn = ACTIONS[el.dataset.act];
+  if (fn) fn(el, ev);
+});
+$('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+$('#scrim').addEventListener('click', () => document.body.classList.remove('menu-open'));
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('#modalRoot .modal') && !$('#cdYes')) closeModal(); });
+document.addEventListener('input', ev => {
+  const id = ev.target.id;
+  if (['jq', 'jfrom', 'jto'].includes(id) && S.cur && S.cur.type === 'journal') {
+    const f = S.jf[S.cur.key];
+    f.q = $('#jq').value; f.from = $('#jfrom').value; f.to = $('#jto').value;
+    clearTimeout(jTimer); jTimer = setTimeout(() => loadJournal(S.cur.key), 250);
+  }
+  if (id === 'lq') { S.lf.q = ev.target.value; clearTimeout(jTimer); jTimer = setTimeout(() => { const pos = ev.target.selectionStart; route().then(() => { const n = $('#lq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }, 300); }
+});
+document.addEventListener('change', ev => {
+  const id = ev.target.id;
+  if (id === 'lfrom') { S.lf.from = ev.target.value; route(); }
+  if (id === 'lto') { S.lf.to = ev.target.value; route(); }
+  if (id === 'lactive') { S.lf.onlyActive = ev.target.checked; route(); }
+  if (id === 'ledgerPick' && ev.target.value) { S.scrollTo = true; go('ledger/general/' + ev.target.value); }
+  if (id === 'tAsof') { S.trial.asof = ev.target.value; route(); }
+  if (id === 'tAll') { S.trial.all = ev.target.checked; route(); }
+});
+window.addEventListener('hashchange', route);
+
+(async function init() {
+  buildSidebar();
+  if (window.__accStorageOK && !window.__accStorageOK()) toast('เบราว์เซอร์นี้ไม่อนุญาตให้เก็บข้อมูล ข้อมูลจะอยู่เฉพาะตอนเปิดหน้านี้', 'err');
+  try { await Promise.all([loadAccounts(), loadSettings()]); }
+  catch (e) { main.innerHTML = `<div class="banner bad">${esc(e.message)}</div>`; return; }
+  route();
+})();
+
+</script>
+
+</body></html>
